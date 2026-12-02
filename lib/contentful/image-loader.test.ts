@@ -15,6 +15,14 @@ describe('contentfulLoader', () => {
     expect(url.searchParams.get('q')).toBe('75');
   });
 
+  it("keeps the preset's format", () => {
+    const url = new URL(
+      contentfulLoader({ src: `${ASSET}?w=600&fm=avif&q=50`, width: 1200 })
+    );
+    expect(url.searchParams.get('fm')).toBe('avif');
+    expect(url.searchParams.get('q')).toBe('50');
+  });
+
   it('scales a preset height to keep the crop aspect ratio', () => {
     const url = new URL(
       contentfulLoader({ src: `${ASSET}?w=600&h=450&fit=fill`, width: 1200 })

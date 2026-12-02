@@ -70,13 +70,18 @@ export const imagePresets = {
   /** Grid/card thumbnails (4:3 aspect ratio)
    * Sized for 3-column grid (max ~427px per column)
    * 600px width covers 2x retina displays at ~85% efficiency
+   *
+   * AVIF because the first card is the LCP of every list page: on a phone
+   * (~2.6x density) it fetches the 1200px candidate, 141 KB as WebP q75 and
+   * 68 KB as AVIF q50 at similar fidelity. AVIF's quality scale runs lower
+   * than WebP's, hence 50. Cold Contentful misses cost the same for both.
    */
   gridThumbnail: {
     width: 600,
     height: 450,
     fit: 'fill' as const,
-    quality: 75,
-    format: 'webp' as const,
+    quality: 50,
+    format: 'avif' as const,
   },
 
   /** Embedded content images in rich text */

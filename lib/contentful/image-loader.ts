@@ -16,11 +16,12 @@ export const CONTENTFUL_WIDTHS = [480, 800, 1200, 1600, 2400] as const;
 /**
  * next/image loader that lets Contentful's Images API produce every srcset
  * candidate directly, instead of Vercel re-encoding an image Contentful
- * already shrank. Always WebP: every supported browser decodes it, and a
- * second format would double the URLs per image (see CONTENTFUL_WIDTHS).
+ * already shrank. One format per image, taken from the preset's `fm` (WebP
+ * when there is none): negotiating a second format per browser would double
+ * the URLs per image (see CONTENTFUL_WIDTHS).
  *
  * `src` may carry preset params from `optimizeContentfulImage` (`fit`, `f`,
- * `w`, `h`). Width is replaced with the requested candidate and height, when
+ * `w`, `h`, `fm`). Width is replaced with the requested candidate and height, when
  * present, is scaled to keep the preset's aspect ratio so `fit=fill` crops
  * stay identical across candidates.
  */
@@ -41,7 +42,7 @@ export const contentfulLoader: ImageLoader = ({
       String(Math.round((targetWidth * presetHeight) / presetWidth))
     );
   }
-  url.searchParams.set('fm', 'webp');
+  if (!url.searchParams.has('fm')) url.searchParams.set('fm', 'webp');
   url.searchParams.set(
     'q',
     String(quality ?? (Number(url.searchParams.get('q')) || 75))

@@ -7,7 +7,7 @@ import {
 
 /**
  * next/image semantics (lazy loading, priority preload, sizing) bound to
- * Contentful's Images API as a plain WebP <img>.
+ * Contentful's Images API as a plain <img> (WebP unless the preset sets `fm`).
  *
  * Responsive images (`sizes` set) use the fixed width ladder in
  * lib/contentful/image-loader.ts rather than next.config's deviceSizes, so

@@ -81,9 +81,13 @@ export default function BlogGrid({
                       // Three columns inside max-w-7xl with gap-8: a card
                       // never exceeds ~400px.
                       sizes='(max-width: 768px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 400px'
-                      // The first card is the page's LCP image.
+                      // The first card is the LCP image on phones. On wider
+                      // screens the first row's cards are the same size give
+                      // or take a subpixel, so any of them can be the LCP:
+                      // none of that row may lazy-load.
                       priority={index === 0}
                       fetchPriority={index === 0 ? 'high' : undefined}
+                      loading={index > 0 && index < 3 ? 'eager' : undefined}
                     />
                   </Link>
                   <div className={layout.body}>
