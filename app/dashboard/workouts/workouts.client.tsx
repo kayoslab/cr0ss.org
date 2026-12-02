@@ -154,7 +154,9 @@ export default function WorkoutsClient({
 
       {/* Tabs for workout types */}
       <Tabs defaultValue='all' className='w-full'>
-        <TabsList>
+        {/* One tab per workout type, each with a count, outgrows a phone:
+            scroll the bar instead of widening the page. */}
+        <TabsList className='max-w-full justify-start overflow-x-auto'>
           {allTypes.map((type) => (
             <TabsTrigger key={type} value={type} className='capitalize'>
               {type}
