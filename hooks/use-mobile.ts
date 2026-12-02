@@ -18,5 +18,15 @@ function getServerSnapshot() {
 }
 
 export function useIsMobile() {
-  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const isMobile = React.useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
+  // On a phone the store reads true during hydration, and that urgent update
+  // reached the sidebar context while the page's Suspense boundary was still
+  // dehydrated: React then discarded the server HTML and re-rendered the whole
+  // page on the client. Deferred, the switch is a low-priority update, which
+  // React holds until pending boundaries have hydrated.
+  return React.useDeferredValue(isMobile, false);
 }

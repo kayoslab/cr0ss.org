@@ -5,7 +5,7 @@ import path from 'path';
 export default defineConfig({
   plugins: [react()],
   test: {
-    include: ['{app,components,lib}/**/*.test.{ts,tsx}'],
+    include: ['{app,components,hooks,lib}/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['./test/polyfills.ts', './test/setup.ts'],
     globals: true,
