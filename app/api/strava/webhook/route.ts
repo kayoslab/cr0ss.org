@@ -174,7 +174,7 @@ async function handleActivitySync(
 
     if (!activityResponse.ok) {
       throw new Error(
-        `Failed to fetch activity: ${activityResponse.statusText}`
+        `Failed to fetch activity: HTTP ${activityResponse.status}`
       );
     }
 

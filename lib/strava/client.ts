@@ -99,7 +99,7 @@ export async function fetchStravaActivity(
 
   if (!response.ok) {
     throw new Error(
-      `Failed to fetch activity ${activityId}: ${response.statusText}`
+      `Failed to fetch activity ${activityId}: HTTP ${response.status}`
     );
   }
 
@@ -132,7 +132,7 @@ export async function fetchStravaActivities(
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch activities: ${response.statusText}`);
+    throw new Error(`Failed to fetch activities: HTTP ${response.status}`);
   }
 
   const activitiesData = await readStravaJson(response);

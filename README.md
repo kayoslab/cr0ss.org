@@ -69,7 +69,7 @@ e2e/                   Playwright smoke tests
 
 ## Getting started
 
-Prerequisites: Node 24+, pnpm 10 (`corepack enable`), and accounts for Contentful, Neon, Upstash (or the Vercel Marketplace equivalents) and Algolia.
+Prerequisites: Node 26, pnpm 10 (`corepack enable`), and accounts for Contentful, Neon, Upstash (or the Vercel Marketplace equivalents) and Algolia.
 
 ```bash
 git clone https://github.com/kayoslab/cr0ss.org.git && cd cr0ss.org
@@ -137,7 +137,7 @@ pnpm setup                  # Contentful content types
 pnpm setup:portfolio        # seed portfolio projects in Contentful
 ```
 
-CI (`.github/workflows/test.yml`) runs type-checking, ESLint, the unit tests with coverage, a production build and the Playwright smoke suite on Node 24.
+CI (`.github/workflows/test.yml`) runs type-checking, ESLint, the unit tests with coverage, a production build and the Playwright smoke suite on Node 26.
 
 ---
 
