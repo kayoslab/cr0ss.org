@@ -69,7 +69,7 @@ e2e/                   Playwright smoke tests
 
 ## Getting started
 
-Prerequisites: Node 26, pnpm 10 (`corepack enable`), and accounts for Contentful, Neon, Upstash (or the Vercel Marketplace equivalents) and Algolia.
+Prerequisites: Node 26, pnpm 12 (`npm i -g pnpm`; Node 26 no longer bundles Corepack, and pnpm switches to the `packageManager` version itself), and accounts for Contentful, Neon, Upstash (or the Vercel Marketplace equivalents) and Algolia.
 
 ```bash
 git clone https://github.com/kayoslab/cr0ss.org.git && cd cr0ss.org

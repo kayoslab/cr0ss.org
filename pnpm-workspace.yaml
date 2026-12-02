@@ -9,3 +9,9 @@ allowBuilds:
 overrides:
   '@tailwindcss/typography>postcss-selector-parser': ^6.1.6
   minimatch@10: ^11.0.1
+  '@vercel/routing-utils>path-to-regexp': ^6.3.0
+
+# Skip releases younger than two days: most hijacked npm versions are caught
+# and unpublished within that window. pnpm 11+ no longer reads this from the
+# global rc file, so it lives here to apply on every machine and in CI.
+minimumReleaseAge: 2880

@@ -1,14 +1,25 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
 version: 2
 updates:
-  # Enable version updates for npm
   - package-ecosystem: 'npm'
-    # Look for `package.json` and `lock` files in the `root` directory
     directory: '/'
-    # Check the npm registry for updates every day (weekdays)
     schedule:
       interval: 'daily'
+    # Matches minimumReleaseAge in pnpm-workspace.yaml: a release has to be
+    # two days old before it's proposed, so hijacked versions get pulled first.
+    cooldown:
+      default-days: 2
+    groups:
+      # One PR a day for everything non-breaking; majors still arrive one per
+      # package so a breaking change can be reviewed (or reverted) on its own.
+      npm-minor-and-patch:
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 2
+    groups:
+      github-actions:
+        patterns: ['*']
