@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Panel } from '@/components/dashboard/charts/shadcn-charts';
+import { formatDateKey } from '@/lib/time/berlin';
 
 type WorkoutStats = {
   workout_type: string;
@@ -121,9 +122,7 @@ export default function WorkoutsClient({
                   <span className='text-muted-foreground ml-1 text-lg'>km</span>
                 </CardTitle>
                 <p className='text-muted-foreground mt-1 text-xs'>
-                  {new Date(
-                    personalRecords.longestRun.date
-                  ).toLocaleDateString()}
+                  {formatDateKey(personalRecords.longestRun.date)}
                 </p>
               </CardContent>
             </Card>
@@ -145,9 +144,7 @@ export default function WorkoutsClient({
                   </span>
                 </CardTitle>
                 <p className='text-muted-foreground mt-1 text-xs'>
-                  {new Date(
-                    personalRecords.fastestPace.date
-                  ).toLocaleDateString()}
+                  {formatDateKey(personalRecords.fastestPace.date)}
                 </p>
               </CardContent>
             </Card>

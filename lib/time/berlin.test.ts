@@ -6,6 +6,7 @@ import {
   prevBerlinDateKey,
   berlinDateTimeToUTCISO,
   isoToBerlinDate,
+  formatDateKey,
 } from './berlin';
 
 describe('berlin time utilities', () => {
@@ -137,5 +138,26 @@ describe('berlin time utilities', () => {
       // 23:30 UTC = 00:30 CET next day
       expect(result).toBe('00:30');
     });
+  });
+
+  describe('formatDateKey', () => {
+    it('formats a day key as a long US date', () => {
+      expect(formatDateKey('2026-05-03')).toBe('May 3, 2026');
+    });
+
+    // Node re-reads process.env.TZ on change, so this exercises the zones of
+    // visitors east and west of UTC, where a zone-dependent format shifts the day.
+    it.each(['America/Los_Angeles', 'Pacific/Kiritimati', 'Europe/Berlin'])(
+      'renders the same day when the runtime zone is %s',
+      (zone) => {
+        const original = process.env.TZ;
+        process.env.TZ = zone;
+        try {
+          expect(formatDateKey('2026-01-01')).toBe('January 1, 2026');
+        } finally {
+          process.env.TZ = original;
+        }
+      }
+    );
   });
 });

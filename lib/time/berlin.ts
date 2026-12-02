@@ -150,6 +150,21 @@ export function toBerlinYMD(d: Date): string {
   return d.toLocaleDateString('sv-SE', { timeZone: BERLIN_TZ }); // sv-SE → YYYY-MM-DD
 }
 
+/**
+ * Formats a YYYY-MM-DD day key as "May 3, 2026". The key already names a
+ * Berlin day, so it's formatted in UTC rather than the runtime's zone, and
+ * with a fixed locale: the server and the browser then render the same text,
+ * where the default locale and zone would differ and break hydration.
+ */
+export function formatDateKey(ymd: string): string {
+  return new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
 /** Normalize "HH:mm" -> "HH:mm" (24h, zero-padded). */
 export function normalizeHHmm(v: string): string {
   const m = /^(\d{1,2})(?::?(\d{1,2}))?$/.exec(String(v).trim());
