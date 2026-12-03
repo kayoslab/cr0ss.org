@@ -80,6 +80,12 @@ jobs:
 
   build:
     name: Build Check
+    # GitHub withholds secrets from runs Dependabot triggers, so env.ts rejects
+    # the placeholders and the build can't start. Vercel's preview deployment
+    # already builds those PRs with the real environment, and the smoke tests
+    # run again on main after merge. A run a person triggers on a Dependabot
+    # branch (a pushed fix, a re-run) has secrets and still builds.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     environment: Production
     env:
