@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'node:crypto';
+import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db/client';
 import { ZStravaWebhookEvent, ZStravaActivity } from '@/lib/db/validation';
 import { rateLimit } from '@/lib/rate/limit';
@@ -6,13 +7,26 @@ import { revalidateWorkouts } from '@/lib/cache/revalidate';
 import { getStravaConfig } from '@/lib/strava/config';
 import { readStravaJson } from '@/lib/strava/json';
 
+function isValidVerifyToken(
+  provided: string | null,
+  expected: string
+): boolean {
+  if (provided === null) return false;
+  const providedBuf = Buffer.from(provided, 'utf8');
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  if (providedBuf.length !== expectedBuf.length) {
+    return false;
+  }
+  return timingSafeEqual(providedBuf, expectedBuf);
+}
+
 /**
  * GET /api/strava/webhook
  *
  * Webhook subscription verification endpoint.
  * Strava sends a GET request with a challenge parameter to verify the endpoint.
  */
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   try {
     const config = getStravaConfig();
 
@@ -22,8 +36,11 @@ export async function GET(request: NextRequest) {
     const token = searchParams.get('hub.verify_token');
     const challenge = searchParams.get('hub.challenge');
 
-    // Verify the token matches our configured token
-    if (mode === 'subscribe' && token === config.webhookVerifyToken) {
+    // Verify the token matches our configured token in constant time
+    if (
+      mode === 'subscribe' &&
+      isValidVerifyToken(token, config.webhookVerifyToken)
+    ) {
       console.log('Strava webhook verification successful');
 
       // Respond with the challenge to complete verification
@@ -51,7 +68,7 @@ export async function GET(request: NextRequest) {
  *
  * Receives webhook events from Strava when activities are created, updated, or deleted.
  */
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     getStravaConfig(); // Verify Strava is configured
 

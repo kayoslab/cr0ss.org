@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { apiError, validationError } from '@/lib/api/responses';
 import { sql } from '@/lib/db/client';
 import { assertSecret } from '@/lib/auth/secret';
 import { rateLimit } from '@/lib/rate/limit';
@@ -11,6 +13,60 @@ import {
   updateLastSync,
 } from '@/lib/strava/client';
 import { transformStravaActivityToWorkout } from '@/lib/strava/transform';
+import type { ApiError } from '@/lib/api/responses';
+
+const ZStravaSyncBody = z.object({
+  daysBack: z.number().int().min(1).max(365).default(30),
+});
+
+type StravaSyncBody = z.infer<typeof ZStravaSyncBody>;
+
+function isStatusError(
+  error: unknown
+): error is { status: number; message?: string } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    typeof (error as { status?: unknown }).status === 'number'
+  );
+}
+
+async function parseSyncBody(
+  request: Request
+): Promise<
+  | { success: true; data: StravaSyncBody }
+  | { success: false; response: NextResponse<ApiError> }
+> {
+  const rawBody = await request.text();
+  if (rawBody.trim() === '') {
+    return { success: true, data: ZStravaSyncBody.parse({}) };
+  }
+
+  let body: unknown;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return {
+      success: false,
+      response: apiError(
+        'Invalid JSON in request body',
+        400,
+        undefined,
+        'INVALID_JSON'
+      ),
+    };
+  }
+
+  const parsed = ZStravaSyncBody.safeParse(body);
+  if (!parsed.success) {
+    return {
+      success: false,
+      response: validationError('Validation failed', parsed.error.flatten()),
+    };
+  }
+
+  return { success: true, data: parsed.data };
+}
 
 /**
  * POST /api/strava/sync
@@ -21,7 +77,7 @@ import { transformStravaActivityToWorkout } from '@/lib/strava/transform';
  * - Catching up on missed activities (if webhook was down)
  * - User-initiated sync
  */
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     assertStravaConfigured();
 
@@ -44,6 +100,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate optional request body before touching DB or upstream Strava APIs
+    const parsedBody = await parseSyncBody(request);
+    if (!parsedBody.success) {
+      return parsedBody.response;
+    }
+
     // Get Strava auth
     const auth = await getStravaAuth();
 
@@ -57,9 +119,7 @@ export async function POST(request: NextRequest) {
     // Refresh token if needed
     const accessToken = await refreshAccessTokenIfNeeded(auth);
 
-    // Parse request body for sync options
-    const body = await request.json().catch(() => ({}));
-    const daysBack = body.daysBack || 30; // Default to last 30 days
+    const { daysBack } = parsedBody.data;
 
     // Calculate "after" timestamp (activities after this date)
     const afterTimestamp =
@@ -206,9 +266,15 @@ export async function POST(request: NextRequest) {
       total: activities.length,
     });
   } catch (error) {
-    if (typeof error === 'object' && error !== null && 'status' in error) {
-      const err = error as { status: number; message: string };
-      return NextResponse.json({ error: err.message }, { status: err.status });
+    if (error instanceof Response) {
+      return error;
+    }
+
+    if (isStatusError(error)) {
+      const message =
+        error.message ??
+        (error.status === 401 ? 'Unauthorized' : 'Request failed');
+      return NextResponse.json({ error: message }, { status: error.status });
     }
 
     console.error('Strava sync error:', error);

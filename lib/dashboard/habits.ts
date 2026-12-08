@@ -12,6 +12,7 @@ import {
   prevBerlinDateKey,
 } from '@/lib/time/berlin';
 import { qSleepVsFocusScatter, qCoffeeInRange } from '@/lib/db/queries';
+import { calculateStreak } from '@/lib/dashboard/streak';
 import { getBodyProfile } from '@/lib/user/profile';
 
 // ---------------------------------------------------------------------------
@@ -191,27 +192,6 @@ async function queryHabitsConsistency(
     };
   });
   return HabitsConsistencySchema.parse({ period_days: days, habits });
-}
-
-/** Streak over a most-recent-first boolean series. */
-function calculateStreak(data: boolean[]): {
-  current: number;
-  longest: number;
-} {
-  let current = 0;
-  let longest = 0;
-  let streak = 0;
-  for (let i = 0; i < data.length; i++) {
-    if (data[i]) {
-      streak++;
-      if (i === 0) current = streak;
-      longest = Math.max(longest, streak);
-    } else {
-      if (i === 0) current = 0;
-      streak = 0;
-    }
-  }
-  return { current, longest };
 }
 
 async function queryHabitsStreaks(): Promise<HabitsStreaks> {

@@ -1,4 +1,5 @@
 import { sql } from '@/lib/db/client';
+import { calculateStreak } from '@/lib/dashboard/streak';
 import { z } from 'zod';
 import {
   ZBrewMethodsToday,
@@ -687,25 +688,6 @@ export async function qHabitStreaks() {
     outdoor: 30,
     writing: 30,
     coding: 30,
-  };
-
-  const calculateStreak = (data: boolean[]) => {
-    let current = 0;
-    let longest = 0;
-    let streak = 0;
-
-    for (let i = 0; i < data.length; i++) {
-      if (data[i]) {
-        streak++;
-        if (i === 0) current = streak; // First day is today
-        longest = Math.max(longest, streak);
-      } else {
-        if (i === 0) current = 0; // Broke streak today
-        streak = 0;
-      }
-    }
-
-    return { current, longest };
   };
 
   const habitData = rows.map((r) => r as HabitRow);
