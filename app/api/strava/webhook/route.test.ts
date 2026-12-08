@@ -287,8 +287,19 @@ describe('POST /api/strava/webhook', () => {
     expect(queries[0]).toContain('FROM strava_auth');
     expect(queries[1]).toContain('SELECT id FROM workouts');
     expect(queries[2]).toContain('INSERT INTO workouts');
+    expect(queries[2]).toContain('intensity');
+    expect(queries[2]).toContain('perceived_effort');
     expect(queries[3]).toContain('INSERT INTO strava_sync_log');
     expect(queries[3]).toContain("'success'");
+
+    // Verify webhook-synced workouts preserve transform fields (intensity, perceived_effort, pace_sec_per_km, name)
+    const insertArgs = vi.mocked(sql).mock.calls[2].slice(1);
+    expect(insertArgs[3]).toBe('high');
+    expect(insertArgs[4]).toBe(5);
+    const details = JSON.parse(String(insertArgs[5]));
+    expect(details.name).toBe('Morning Run');
+    expect(details.pace_sec_per_km).toBe(300);
+
     expect(revalidateWorkouts).toHaveBeenCalledTimes(1);
   });
 
@@ -320,7 +331,17 @@ describe('POST /api/strava/webhook', () => {
     const queries = getSqlQueries();
     expect(queries[1]).toContain('SELECT id FROM workouts');
     expect(queries[2]).toContain('UPDATE workouts');
+    expect(queries[2]).toContain('intensity');
+    expect(queries[2]).toContain('perceived_effort');
     expect(queries[3]).toContain('INSERT INTO strava_sync_log');
+
+    const updateArgs = vi.mocked(sql).mock.calls[2].slice(1);
+    expect(updateArgs[3]).toBe('high');
+    expect(updateArgs[4]).toBe(5);
+    const details = JSON.parse(String(updateArgs[5]));
+    expect(details.name).toBe('Updated Trail Run');
+    expect(details.pace_sec_per_km).toBe(300);
+
     expect(revalidateWorkouts).toHaveBeenCalledTimes(1);
   });
 
@@ -362,8 +383,12 @@ describe('POST /api/strava/webhook', () => {
     const queries = getSqlQueries();
     expect(queries[1]).toContain('DELETE FROM workouts');
     expect(queries[2]).toContain('INSERT INTO strava_sync_log');
-    expect(queries[2]).toContain("'delete'");
     expect(queries[2]).toContain("'success'");
+    expect(vi.mocked(sql).mock.calls[2].slice(1)).toEqual([
+      ATHLETE_ID,
+      ACTIVITY_ID,
+      'delete',
+    ]);
     expect(revalidateWorkouts).toHaveBeenCalledTimes(1);
   });
 
@@ -384,9 +409,11 @@ describe('POST /api/strava/webhook', () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
+            token_type: 'Bearer',
             access_token: 'refreshed-access-token',
             refresh_token: 'refreshed-refresh-token',
             expires_at: 2000000000,
+            expires_in: 21600,
           }),
           { status: 200 }
         )
@@ -414,6 +441,39 @@ describe('POST /api/strava/webhook', () => {
         headers: { Authorization: 'Bearer refreshed-access-token' },
       }
     );
+    expect(revalidateWorkouts).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs sync error and skips activity fetch when token refresh response fails Zod validation', async () => {
+    const expiredAuthRow = {
+      ...VALID_AUTH_ROW,
+      expires_at: '2020-01-01T00:00:00.000Z',
+    };
+
+    vi.mocked(sql)
+      .mockResolvedValueOnce([expiredAuthRow]) // SELECT strava_auth
+      .mockResolvedValueOnce([]); // INSERT INTO strava_sync_log (error)
+
+    mockFetch.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          access_token: 'missing-required-fields',
+        }),
+        { status: 200 }
+      )
+    );
+
+    const response = await POST(
+      makeWebhookPost(makeActivityEventJson('create'))
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    const queries = getSqlQueries();
+    expect(queries[1]).toContain('INSERT INTO strava_sync_log');
+    expect(queries[1]).toContain("'error'");
     expect(revalidateWorkouts).toHaveBeenCalledTimes(1);
   });
 

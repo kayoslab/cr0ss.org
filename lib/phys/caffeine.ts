@@ -19,6 +19,21 @@ export type CaffeineOptions = {
   alignToHour?: boolean; // snap grid to :00 for start/end and steps
 };
 
+export type ResidualCaffeineOptions = Pick<
+  CaffeineOptions,
+  'halfLifeHours' | 'mgPerMl' | 'defaultShotMl'
+> & {
+  /** Optional lookback window in ms; events earlier than `atMs - lookbackMs` are ignored. */
+  lookbackMs?: number;
+  /** Exclude events occurring at the exact `atMs` instant (e.g. midnight cutoff). */
+  exclusiveAt?: boolean;
+};
+
+type NormalizedDose = {
+  t: number;
+  mg: number;
+};
+
 const LN2 = Math.log(2);
 
 // Operational defaults; tweak if you calibrate later.
@@ -49,6 +64,69 @@ export type CaffeinePoint = {
   blood_mg_per_l: number; // modeled concentration (mg/L)
 };
 
+function normalizeEvents(
+  events: BrewEvent[],
+  body: BodyProfile,
+  opts: Pick<CaffeineOptions, 'mgPerMl' | 'defaultShotMl'>
+): NormalizedDose[] {
+  const mgPerMl = { ...DEFAULT_MG_PER_ML, ...(opts.mgPerMl ?? {}) };
+  const shotMl = { ...DEFAULT_SHOT_ML, ...(opts.defaultShotMl ?? {}) };
+  const sensitivity = body.caffeine_sensitivity ?? 1.0; // 0.5..2
+  const bioavailability = body.bioavailability ?? 0.9; // 0..1
+
+  return [...events]
+    .filter((e) => e?.timeISO)
+    .sort((a, b) => Date.parse(a.timeISO) - Date.parse(b.timeISO))
+    .map((e) => {
+      const type = e.type || 'other';
+      const explicit = typeof e.mg === 'number' && e.mg > 0 ? e.mg : undefined;
+      const fromAmount =
+        typeof e.amount_ml === 'number' && e.amount_ml > 0
+          ? e.amount_ml * (mgPerMl[type] ?? mgPerMl.other)
+          : undefined;
+      const fallback =
+        (shotMl[type] ?? shotMl.other) * (mgPerMl[type] ?? mgPerMl.other);
+      const baseDose = explicit ?? fromAmount ?? fallback;
+      const doseMg = baseDose * bioavailability * sensitivity;
+      return { t: Date.parse(e.timeISO), mg: doseMg };
+    });
+}
+
+function sumDecayedMg(
+  evts: NormalizedDose[],
+  atMs: number,
+  kPerMinute: number,
+  windowStartMs?: number,
+  exclusiveAt = false
+): number {
+  let bodyMg = 0;
+  for (const e of evts) {
+    if (exclusiveAt ? e.t >= atMs : e.t > atMs) break;
+    if (windowStartMs !== undefined && e.t < windowStartMs) continue;
+    const dtMin = (atMs - e.t) / (60 * 1000);
+    bodyMg += e.mg * Math.exp(-kPerMinute * dtMin);
+  }
+  return bodyMg;
+}
+
+/**
+ * Modelled residual caffeine (mg) in the body at a single timestamp `atMs`.
+ * Shares the dose defaults and exponential decay model with `modelCaffeine`.
+ */
+export function residualCaffeineMgAt(
+  events: BrewEvent[],
+  body: BodyProfile,
+  atMs: number,
+  opts: ResidualCaffeineOptions = {}
+): number {
+  const halfLifeHours = opts.halfLifeHours ?? body.half_life_hours ?? 5;
+  const kPerMinute = LN2 / (halfLifeHours * 60);
+  const evts = normalizeEvents(events, body, opts);
+  const windowStartMs =
+    opts.lookbackMs !== undefined ? atMs - opts.lookbackMs : undefined;
+  return sumDecayedMg(evts, atMs, kPerMinute, windowStartMs, opts.exclusiveAt);
+}
+
 export function modelCaffeine(
   events: BrewEvent[],
   body: BodyProfile,
@@ -57,12 +135,6 @@ export function modelCaffeine(
   // ---- parameters
   const half_life_hours = opts.halfLifeHours ?? body.half_life_hours ?? 5;
   const kPerMinute = LN2 / (half_life_hours * 60);
-
-  const mgPerMl = { ...DEFAULT_MG_PER_ML, ...(opts.mgPerMl ?? {}) };
-  const shotMl = { ...DEFAULT_SHOT_ML, ...(opts.defaultShotMl ?? {}) };
-
-  const sensitivity = body.caffeine_sensitivity ?? 1.0; // 0.5..2
-  const bioavailability = body.bioavailability ?? 0.9; // 0..1
 
   const weight_kg = body.weight_kg || 75;
   const vd_l_per_kg = body.vd_l_per_kg ?? 0.6;
@@ -79,22 +151,7 @@ export function modelCaffeine(
   const Vd_L = Math.max(1, vd_l_per_kg * Math.max(30, lean_body_mass_kg)); // total distribution volume (L)
 
   // ---- normalize events and compute per-event dose (mg)
-  const evts = [...events]
-    .filter((e) => e?.timeISO)
-    .sort((a, b) => Date.parse(a.timeISO) - Date.parse(b.timeISO))
-    .map((e) => {
-      const type = (e.type || 'other') as string;
-      const explicit = typeof e.mg === 'number' && e.mg > 0 ? e.mg : undefined;
-      const fromAmount =
-        typeof e.amount_ml === 'number' && e.amount_ml! > 0
-          ? e.amount_ml! * (mgPerMl[type] ?? mgPerMl.other)
-          : undefined;
-      const fallback =
-        (shotMl[type] ?? shotMl.other) * (mgPerMl[type] ?? mgPerMl.other);
-      const baseDose = explicit ?? fromAmount ?? fallback;
-      const doseMg = baseDose * bioavailability * sensitivity;
-      return { t: Date.parse(e.timeISO), mg: doseMg };
-    });
+  const evts = normalizeEvents(events, body, opts);
 
   // ---- window selection (prefer explicit bounds if provided)
   let endMs = typeof opts.endMs === 'number' ? opts.endMs : Date.now();
@@ -126,14 +183,7 @@ export function modelCaffeine(
   // ---- walk the grid (end-exclusive): produces exact number of steps
   const out: CaffeinePoint[] = [];
   for (let t = startMs, step = 0; t < endMs; t += stepMs, step++) {
-    // sum decayed contributions from all prior doses
-    let body_mg = 0;
-    for (const e of evts) {
-      if (e.t > t) break;
-      const dtMin = (t - e.t) / (60 * 1000);
-      const remaining = e.mg * Math.exp(-kPerMinute * dtMin);
-      body_mg += remaining;
-    }
+    const body_mg = sumDecayedMg(evts, t, kPerMinute);
     const intake_mg = buckets.get(step) ?? 0;
 
     out.push({

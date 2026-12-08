@@ -163,6 +163,20 @@ describe('POST /api/strava/sync', () => {
       const data = await response.json();
       expect(data).toEqual({ error: 'Unauthorized' });
     });
+    it('checks authentication before parsing malformed JSON request bodies', async () => {
+      vi.mocked(assertSecret).mockImplementation(() => {
+        throw new Response(JSON.stringify({ error: 'Unauthorized' }), {
+          status: 401,
+          headers: { 'content-type': 'application/json' },
+        });
+      });
+
+      const response = await POST(makeRequest('{malformed-json'));
+
+      expect(response.status).toBe(401);
+      expect(rateLimit).not.toHaveBeenCalled();
+      expect(getStravaAuth).not.toHaveBeenCalled();
+    });
   });
 
   describe('Rate Limiting', () => {
@@ -341,6 +355,14 @@ describe('POST /api/strava/sync', () => {
       expect(queries[0]).toContain('SELECT id FROM workouts');
       expect(queries[1]).toContain('INSERT INTO workouts');
       expect(queries[2]).toContain('INSERT INTO strava_sync_log');
+
+      const insertArgs = vi.mocked(sql).mock.calls[1].slice(1);
+      expect(insertArgs[3]).toBe('moderate'); // average_heartrate 148
+      expect(insertArgs[4]).toBe(5);
+      const details = JSON.parse(String(insertArgs[5]));
+      expect(details.name).toBe('Morning Run');
+      expect(details.pace_sec_per_km).toBe(300);
+
       expect(revalidateWorkouts).toHaveBeenCalledTimes(1);
     });
 

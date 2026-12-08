@@ -30,6 +30,7 @@ describe('GET /api/v1/dashboard/habits/trends', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -192,6 +193,45 @@ describe('GET /api/v1/dashboard/habits/trends', () => {
           },
         ],
       });
+    });
+  });
+
+  describe('Europe/Berlin Date Window', () => {
+    it('should use Europe/Berlin calendar dates after Berlin midnight in CET (UTC+1)', async () => {
+      vi.useFakeTimers();
+      // 2025-12-04T23:30:00.000Z is 2025-12-05 00:30 in Europe/Berlin (still Dec 4 in UTC)
+      vi.setSystemTime(new Date('2025-12-04T23:30:00.000Z'));
+      vi.mocked(sql).mockResolvedValueOnce([] as never);
+
+      const request = new Request(
+        'http://localhost:3000/api/v1/dashboard/habits/trends?habits=steps&days=14',
+        { headers: AUTH_HEADERS }
+      );
+      const response = await GET(request);
+
+      expect(response.status).toBe(200);
+      // SQL template params: [strings, unsafe(columns), startStr, endStr]
+      const daysQueryArgs = vi.mocked(sql).mock.calls[0];
+      expect(daysQueryArgs[2]).toBe('2025-11-22');
+      expect(daysQueryArgs[3]).toBe('2025-12-05');
+    });
+
+    it('should use Europe/Berlin calendar dates after Berlin midnight in CEST (UTC+2)', async () => {
+      vi.useFakeTimers();
+      // 2025-07-04T22:30:00.000Z is 2025-07-05 00:30 in Europe/Berlin (still Jul 4 in UTC)
+      vi.setSystemTime(new Date('2025-07-04T22:30:00.000Z'));
+      vi.mocked(sql).mockResolvedValueOnce([] as never);
+
+      const request = new Request(
+        'http://localhost:3000/api/v1/dashboard/habits/trends?habits=steps&days=7',
+        { headers: AUTH_HEADERS }
+      );
+      const response = await GET(request);
+
+      expect(response.status).toBe(200);
+      const daysQueryArgs = vi.mocked(sql).mock.calls[0];
+      expect(daysQueryArgs[2]).toBe('2025-06-29');
+      expect(daysQueryArgs[3]).toBe('2025-07-05');
     });
   });
 

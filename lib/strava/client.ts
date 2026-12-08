@@ -1,11 +1,21 @@
-import { env } from '@/env';
+import { z } from 'zod';
 import { sql } from '@/lib/db/client';
-import { ZStravaActivity } from '@/lib/db/validation';
+import { ZStravaActivity, ZStravaTokenResponse } from '@/lib/db/validation';
+import { getStravaConfig } from '@/lib/strava/config';
 import { readStravaJson } from '@/lib/strava/json';
 
 /**
  * Strava API client for fetching activities and managing authentication
  */
+
+// Strava's grant_type=refresh_token response omits the athlete object returned
+// during authorization_code exchange while keeping all other token fields.
+export const ZStravaRefreshTokenResponse = ZStravaTokenResponse.omit({
+  athlete: true,
+});
+export type StravaRefreshTokenResponse = z.infer<
+  typeof ZStravaRefreshTokenResponse
+>;
 
 export interface StravaAuth {
   athlete_id: string;
@@ -15,14 +25,23 @@ export interface StravaAuth {
 }
 
 /**
- * Fetches the current Strava auth from the database
+ * Fetches Strava auth from the database, optionally scoped to a specific athlete.
  */
-export async function getStravaAuth(): Promise<StravaAuth | null> {
-  const authRecords = await sql`
-    SELECT athlete_id, access_token, refresh_token, expires_at
-    FROM strava_auth
-    LIMIT 1
-  `;
+export async function getStravaAuth(
+  athleteId?: string
+): Promise<StravaAuth | null> {
+  const authRecords = athleteId
+    ? await sql`
+        SELECT athlete_id, access_token, refresh_token, expires_at
+        FROM strava_auth
+        WHERE athlete_id = ${athleteId}
+        LIMIT 1
+      `
+    : await sql`
+        SELECT athlete_id, access_token, refresh_token, expires_at
+        FROM strava_auth
+        LIMIT 1
+      `;
 
   if (authRecords.length === 0) {
     return null;
@@ -46,6 +65,7 @@ export async function refreshAccessTokenIfNeeded(
 
   console.log('Refreshing Strava access token...');
 
+  const config = getStravaConfig();
   const tokenUrl = 'https://www.strava.com/oauth/token';
   const response = await fetch(tokenUrl, {
     method: 'POST',
@@ -53,8 +73,8 @@ export async function refreshAccessTokenIfNeeded(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      client_id: env.STRAVA_CLIENT_ID,
-      client_secret: env.STRAVA_CLIENT_SECRET,
+      client_id: config.clientId,
+      client_secret: config.clientSecret,
       grant_type: 'refresh_token',
       refresh_token: auth.refresh_token,
     }),
@@ -65,7 +85,8 @@ export async function refreshAccessTokenIfNeeded(
     throw new Error(`Token refresh failed: ${errorText}`);
   }
 
-  const tokenData = await response.json();
+  const rawTokenData = await readStravaJson(response);
+  const tokenData = ZStravaRefreshTokenResponse.parse(rawTokenData);
 
   // Update database with new tokens
   await sql`

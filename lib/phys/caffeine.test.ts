@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   modelCaffeine,
+  residualCaffeineMgAt,
   estimateIntakeMgFor,
   DEFAULT_MG_PER_ML,
   DEFAULT_SHOT_ML,
-  type BrewEvent,
-} from './caffeine';
+} from '@/lib/phys/caffeine';
+import type { BrewEvent } from '@/lib/phys/caffeine';
 import type { BodyProfile } from '@/lib/user/profile';
 
 describe('caffeine modeling', () => {
@@ -654,6 +655,141 @@ describe('caffeine modeling', () => {
         const intakePoints = result.filter((p) => p.intake_mg > 0);
         expect(intakePoints).toHaveLength(3);
       });
+    });
+  });
+
+  describe('residualCaffeineMgAt', () => {
+    it('should return 0 when there are no events', () => {
+      const result = residualCaffeineMgAt(
+        [],
+        baseBody,
+        Date.parse('2024-01-15T23:00:00Z')
+      );
+      expect(result).toBe(0);
+    });
+
+    it('should decay a single brew by half after one half-life', () => {
+      const events: BrewEvent[] = [
+        {
+          timeISO: '2024-01-15T18:00:00Z',
+          type: 'espresso',
+          amount_ml: 0, // falls back to DEFAULT_SHOT_ML.espresso (38ml)
+        },
+      ];
+
+      // 5 hours later = exactly 1 half-life
+      const atMs = Date.parse('2024-01-15T23:00:00Z');
+      const result = residualCaffeineMgAt(events, baseBody, atMs);
+      const expected =
+        (DEFAULT_SHOT_ML.espresso *
+          DEFAULT_MG_PER_ML.espresso *
+          (baseBody.bioavailability ?? 0.9) *
+          (baseBody.caffeine_sensitivity ?? 1.0)) /
+        2;
+
+      expect(result).toBeCloseTo(expected, 5);
+    });
+
+    it('should match modelCaffeine body_mg at the same instant', () => {
+      const events: BrewEvent[] = [
+        {
+          timeISO: '2024-01-15T14:00:00Z',
+          type: 'v60',
+          amount_ml: 250,
+        },
+        {
+          timeISO: '2024-01-15T08:00:00Z',
+          type: 'espresso',
+          amount_ml: 38,
+        },
+      ];
+
+      const atMs = Date.parse('2024-01-15T18:00:00Z');
+      const curve = modelCaffeine(events, baseBody, {
+        startMs: atMs,
+        endMs: atMs + 60 * 60 * 1000,
+        gridMinutes: 60,
+      });
+      const residual = residualCaffeineMgAt(events, baseBody, atMs);
+
+      expect(Math.round(residual)).toBe(curve[0].body_mg);
+    });
+
+    it('should respect lookbackMs and exclude older events', () => {
+      const events: BrewEvent[] = [
+        {
+          timeISO: '2024-01-14T10:00:00Z', // 37h before atMs -> outside 24h lookback
+          type: 'espresso',
+          mg: 100,
+        },
+        {
+          timeISO: '2024-01-15T18:00:00Z', // 5h before atMs -> inside 24h lookback
+          type: 'espresso',
+          mg: 100,
+        },
+      ];
+
+      const atMs = Date.parse('2024-01-15T23:00:00Z');
+      const withLookback = residualCaffeineMgAt(events, baseBody, atMs, {
+        lookbackMs: 24 * 60 * 60 * 1000,
+      });
+      const withoutLookback = residualCaffeineMgAt(events, baseBody, atMs);
+
+      const expectedRecentOnly = (100 * (baseBody.bioavailability ?? 0.9)) / 2;
+      expect(withLookback).toBeCloseTo(expectedRecentOnly, 5);
+      expect(withoutLookback).toBeGreaterThan(withLookback);
+    });
+
+    it('should include events at exact atMs by default and exclude them when exclusiveAt is true', () => {
+      const atISO = '2024-01-15T23:00:00Z';
+      const atMs = Date.parse(atISO);
+      const events: BrewEvent[] = [
+        {
+          timeISO: '2024-01-15T18:00:00Z',
+          type: 'espresso',
+          mg: 100,
+        },
+        {
+          timeISO: atISO,
+          type: 'espresso',
+          mg: 100,
+        },
+        {
+          timeISO: '2024-01-16T01:00:00Z',
+          type: 'espresso',
+          mg: 100,
+        },
+      ];
+
+      const inclusive = residualCaffeineMgAt(events, baseBody, atMs);
+      const exclusive = residualCaffeineMgAt(events, baseBody, atMs, {
+        exclusiveAt: true,
+      });
+
+      const bio = baseBody.bioavailability ?? 0.9;
+      expect(exclusive).toBeCloseTo((100 * bio) / 2, 5);
+      expect(inclusive).toBeCloseTo(100 * bio + (100 * bio) / 2, 5);
+    });
+
+    it('should support halfLifeHours, mgPerMl, defaultShotMl overrides and profile fallbacks', () => {
+      const minimalBody: BodyProfile = { weight_kg: 75 };
+      const events: BrewEvent[] = [
+        {
+          timeISO: '2024-01-15T19:00:00Z',
+          type: '',
+          amount_ml: null,
+        },
+      ];
+
+      const atMs = Date.parse('2024-01-15T23:00:00Z'); // 4h later
+      const result = residualCaffeineMgAt(events, minimalBody, atMs, {
+        halfLifeHours: 4,
+        mgPerMl: { other: 1.5 },
+        defaultShotMl: { other: 100 },
+      });
+
+      // baseDose = 100 * 1.5 = 150, default bio = 0.9, sensitivity = 1.0 -> 135 mg; after 1 half-life (4h) = 67.5 mg
+      expect(result).toBeCloseTo(67.5, 5);
     });
   });
 

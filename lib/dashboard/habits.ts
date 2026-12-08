@@ -7,13 +7,17 @@ import { sql } from '@/lib/db/client';
 import { cacheLife, cacheTag } from 'next/cache';
 import { tags } from '@/lib/cache/tags';
 import {
-  startOfBerlinDayISO,
+  addBerlinDays,
   endOfBerlinDayISO,
   prevBerlinDateKey,
+  startOfBerlinDayISO,
+  toBerlinYMD,
 } from '@/lib/time/berlin';
 import { qSleepVsFocusScatter, qCoffeeInRange } from '@/lib/db/queries';
 import { calculateStreak } from '@/lib/dashboard/streak';
 import { getBodyProfile } from '@/lib/user/profile';
+import { residualCaffeineMgAt } from '@/lib/phys/caffeine';
+import type { BrewEvent } from '@/lib/phys/caffeine';
 
 // ---------------------------------------------------------------------------
 // Schemas
@@ -163,19 +167,25 @@ async function dailyTargets(): Promise<Map<string, number>> {
   return targets;
 }
 
+function berlinDateRange(days: number): { startStr: string; endStr: string } {
+  const today = new Date();
+  return {
+    startStr: toBerlinYMD(addBerlinDays(today, -(days - 1))),
+    endStr: toBerlinYMD(today),
+  };
+}
+
 async function queryHabitsConsistency(
   days: number
 ): Promise<HabitsConsistency> {
   const targets = await dailyTargets();
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - (days - 1));
-  const startStr = startDate.toISOString().slice(0, 10);
+  const { startStr, endStr } = berlinDateRange(days);
 
   const rows = await sql /*sql*/ `
     SELECT steps, reading_minutes, outdoor_minutes, writing_minutes, coding_minutes
     FROM days
     WHERE date >= ${startStr}::date
-      AND date <= current_date
+      AND date <= ${endStr}::date
     ORDER BY date ASC
   `;
 
@@ -221,9 +231,7 @@ async function queryHabitsTrends(
       (HABIT_COLUMNS as readonly string[]).includes(h)
     );
 
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - (days - 1));
-  const startStr = startDate.toISOString().slice(0, 10);
+  const { startStr, endStr } = berlinDateRange(days);
 
   // Column names are validated against HABIT_COLUMNS above, so interpolating is safe.
   const columns = habits
@@ -235,7 +243,7 @@ async function queryHabitsTrends(
       ${sql.unsafe(columns)}
     FROM days
     WHERE date >= ${startStr}::date
-      AND date <= current_date
+      AND date <= ${endStr}::date
     ORDER BY date ASC
   `;
   const trends = rows.map((row) => ({
@@ -279,50 +287,26 @@ async function querySleepQuality(): Promise<SleepQuality> {
   ]);
   const workoutDates = new Set(workoutsInRange.map((r) => String(r.date)));
 
-  // Same dose model as lib/phys/caffeine.ts, evaluated at one instant (midnight).
-  const kPerMinute = Math.log(2) / (halfLifeHours * 60);
-  const sensitivity = body.caffeine_sensitivity ?? 1.0;
-  const bioavailability = body.bioavailability ?? 0.9;
-  const mgPerMl: Record<string, number> = {
-    espresso: 2.1,
-    v60: 0.8,
-    chemex: 0.8,
-    moka: 1.6,
-    aero: 1.1,
-    cold_brew: 1.0,
-    other: 1.0,
-  };
-  const shotMl: Record<string, number> = {
-    espresso: 38,
-    v60: 250,
-    chemex: 300,
-    moka: 60,
-    aero: 200,
-    cold_brew: 250,
-    other: 200,
-  };
+  const brewEvents: BrewEvent[] = events.map((e) => ({
+    timeISO: e.time,
+    type: e.type,
+    amount_ml: e.amount_ml,
+  }));
 
   const data = sleepRows
     .map((row) => {
       const midnightMs = Date.parse(
         startOfBerlinDayISO(new Date(`${row.date}T00:00:00.000Z`))
       );
-      const windowStartMs = midnightMs - lookbackMs;
-      let midnightBodyMg = 0;
-      for (const e of events) {
-        const t = Date.parse(e.time);
-        if (t < windowStartMs || t >= midnightMs) continue;
-        const type = e.type || 'other';
-        const amount =
-          e.amount_ml > 0 ? e.amount_ml : (shotMl[type] ?? shotMl.other);
-        const dose =
-          amount *
-          (mgPerMl[type] ?? mgPerMl.other) *
-          bioavailability *
-          sensitivity;
-        midnightBodyMg +=
-          dose * Math.exp(-kPerMinute * ((midnightMs - t) / 60000));
-      }
+      const midnightBodyMg = residualCaffeineMgAt(
+        brewEvents,
+        body,
+        midnightMs,
+        {
+          lookbackMs,
+          exclusiveAt: true,
+        }
+      );
       return {
         date: row.date,
         sleep_score: row.sleep_score,
