@@ -51,6 +51,9 @@ export function ThemeToggle() {
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // Inside the mobile menu's modal <dialog>, Escape would also close
+        // the whole menu; this keypress belongs to the theme list alone.
+        event.preventDefault();
         setOpen(false);
         triggerRef.current?.focus();
       }
