@@ -31,7 +31,7 @@ export const Page = ({ page }: { page: PageProps }) => {
           />
         )}
         <div className={hasHero ? 'min-w-0' : 'min-w-0 md:col-span-2'}>
-          <Prose size='lg' className={hasHero ? 'max-w-none' : 'max-w-[44rem]'}>
+          <Prose size='lg' className='max-w-[38rem]'>
             {documentToReactComponents(
               page.details.json,
               createRichTextOptions(page.details.links, PAGE_STYLES, {

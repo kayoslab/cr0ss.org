@@ -174,7 +174,7 @@ export function WorkoutSection({
           type='submit'
           form='form-workout'
           {...blurOnMouseDown}
-          className='flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500 disabled:opacity-50'
+          className='flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800 disabled:opacity-50'
           disabled={!secretOK || savingWorkout}
         >
           {savingWorkout && <Spinner className='text-foreground/70' />}
@@ -439,12 +439,13 @@ export function WorkoutSection({
             />
             <div className='flex items-center gap-2'>
               <input
+                id='climbing-indoor'
                 type='checkbox'
                 checked={indoor}
                 onChange={(e) => setIndoor(e.target.checked)}
                 className='border-input rounded'
               />
-              <Label>Indoor</Label>
+              <Label htmlFor='climbing-indoor'>Indoor</Label>
             </div>
           </>
         )}
@@ -496,12 +497,13 @@ export function WorkoutSection({
             />
             <div className='flex items-center gap-2'>
               <input
+                id='bouldering-indoor'
                 type='checkbox'
                 checked={indoor}
                 onChange={(e) => setIndoor(e.target.checked)}
                 className='border-input rounded'
               />
-              <Label>Indoor</Label>
+              <Label htmlFor='bouldering-indoor'>Indoor</Label>
             </div>
           </>
         )}
@@ -509,8 +511,9 @@ export function WorkoutSection({
         {/* Strength-specific fields */}
         {workoutType === 'strength' && (
           <div className='col-span-2'>
-            <Label>Exercises (JSON)</Label>
+            <Label htmlFor='workout-exercises-json'>Exercises (JSON)</Label>
             <textarea
+              id='workout-exercises-json'
               value={exercisesJson}
               onChange={(e) => setExercisesJson(e.target.value)}
               onKeyDown={(e) => {
@@ -527,8 +530,9 @@ export function WorkoutSection({
         )}
 
         <div className='col-span-2'>
-          <Label>Notes</Label>
+          <Label htmlFor='workout-notes'>Notes</Label>
           <textarea
+            id='workout-notes'
             value={workoutNotes}
             onChange={(e) => setWorkoutNotes(e.target.value)}
             onKeyDown={(e) => {

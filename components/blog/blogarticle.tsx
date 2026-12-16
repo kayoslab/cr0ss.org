@@ -43,7 +43,7 @@ export const Blog = ({
   return (
     <article>
       <Container className='pt-8 pb-24 sm:pt-10'>
-        <div className='mx-auto max-w-[44rem]'>
+        <div className='mx-auto max-w-[38rem]'>
           <BackLink href='/blog'>All writing</BackLink>
 
           <header className='mt-6'>
@@ -65,7 +65,7 @@ export const Blog = ({
                         href={`/blog/category/${category.slug}`}
                         className={cn(
                           tagStyles,
-                          'text-meta hover:border-ink/30 hover:text-ink px-2 py-0.5 font-mono uppercase transition-colors'
+                          'text-meta hover:border-ink/30 hover:text-ink min-h-6 px-2.5 py-1 font-mono uppercase transition-colors'
                         )}
                       >
                         {category.title}
@@ -87,7 +87,7 @@ export const Blog = ({
         </div>
 
         {blog.heroImage?.url && (
-          <div className='border-rule bg-surface-2 mt-10 overflow-hidden rounded-2xl border'>
+          <div className='border-rule bg-surface-2 mx-auto mt-10 max-w-[38rem] overflow-hidden rounded-2xl border'>
             <Lightbox
               src={optimizeWithPreset(blog.heroImage.url, 'hero')}
               alt={blog.title}
@@ -98,7 +98,7 @@ export const Blog = ({
                 src={optimizeWithPreset(blog.heroImage.url, 'hero')}
                 width={0}
                 height={0}
-                sizes='(max-width: 1280px) 100vw, 1216px'
+                sizes='(max-width: 639px) calc(100vw - 40px), (max-width: 655px) calc(100vw - 48px), 608px'
                 style={{ width: '100%', height: 'auto' }}
                 priority={true}
                 fetchPriority='high'
@@ -107,7 +107,7 @@ export const Blog = ({
           </div>
         )}
 
-        <div className='mx-auto mt-10 max-w-[44rem]'>
+        <div className='mx-auto mt-10 max-w-[38rem]'>
           <Prose size='lg'>
             {documentToReactComponents(
               blog.details.json,

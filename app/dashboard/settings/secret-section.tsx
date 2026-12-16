@@ -48,8 +48,9 @@ export function SecretSection({
         className='flex items-end gap-3'
       >
         <div className='flex-1 space-y-2'>
-          <Label>Secret</Label>
+          <Label htmlFor='api-secret'>Secret</Label>
           <Input
+            id='api-secret'
             type='password'
             value={secret}
             onChange={(e) => onSecretChange(e.target.value)}

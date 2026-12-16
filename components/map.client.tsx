@@ -66,6 +66,7 @@ export default function MapClient({
       />
 
       <g
+        aria-hidden='true'
         fill='gray'
         stroke='#666666'
         strokeWidth='.1'
@@ -73,12 +74,7 @@ export default function MapClient({
         strokeLinejoin='round'
       >
         {highlighted.map((c) => (
-          <path
-            id={c.id}
-            key={c.id}
-            d={c.path}
-            aria-label={`Country ${c.id}, highlighted`}
-          />
+          <path id={c.id} key={c.id} d={c.path} />
         ))}
       </g>
 

@@ -180,7 +180,7 @@ export function StravaSection({
                 disabled={syncingStrava || !secretOK}
                 className={cls(
                   'flex items-center gap-2 rounded-md px-4 py-2',
-                  'bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50'
+                  'bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50'
                 )}
               >
                 {syncingStrava && <Spinner className='text-foreground/70' />}
@@ -224,7 +224,7 @@ export function StravaSection({
               disabled={loadingStrava || !secretOK}
               className={cls(
                 'flex items-center gap-2 rounded-md px-4 py-2',
-                'bg-orange-600 text-white hover:bg-orange-500 disabled:opacity-50'
+                'bg-orange-700 text-white hover:bg-orange-800 disabled:opacity-50'
               )}
             >
               {loadingStrava && <Spinner className='text-foreground/70' />}

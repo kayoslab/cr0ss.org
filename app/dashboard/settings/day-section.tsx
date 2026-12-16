@@ -101,7 +101,7 @@ export function DaySection({
           type='submit'
           form='form-day'
           {...blurOnMouseDown}
-          className='flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500 disabled:opacity-50'
+          className='flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800 disabled:opacity-50'
           disabled={!secretOK || savingDay}
         >
           {savingDay && <Spinner className='text-foreground/70' />}
@@ -116,9 +116,10 @@ export function DaySection({
         className='grid grid-cols-2 gap-4'
       >
         <div className='flex flex-col'>
-          <Label>Date</Label>
+          <Label htmlFor='day-date'>Date</Label>
           <div className='flex gap-2'>
             <input
+              id='day-date'
               type='date'
               value={day.date}
               onChange={(e) => {

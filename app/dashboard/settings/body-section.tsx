@@ -271,8 +271,9 @@ export function BodySection({
             </SelectField>
           </div>
           <div className='mt-4 space-y-2'>
-            <Label>Notes</Label>
+            <Label htmlFor='body-notes'>Notes</Label>
             <Textarea
+              id='body-notes'
               value={bodyForm.notes}
               onChange={(e) =>
                 setBodyForm((f) => ({ ...f, notes: e.target.value }))

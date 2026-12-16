@@ -47,7 +47,7 @@ export default function Footer() {
                 title={label}
                 rel='me noopener'
                 target='_blank'
-                className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-10 items-center justify-center rounded-full transition-colors'
+                className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-11 items-center justify-center rounded-full transition-colors'
               >
                 <Icon className='size-5' aria-hidden='true' />
                 <span className='sr-only'>(opens in new tab)</span>

@@ -73,7 +73,7 @@ function ContentLoading() {
       </div>
       <div className='mt-10 grid gap-8 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]'>
         <Skeleton className='mx-auto aspect-square w-full max-w-xs rounded-2xl md:mx-0 md:max-w-none' />
-        <div className='space-y-4'>
+        <div className='max-w-[38rem] space-y-4'>
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className='space-y-2'>
               <Skeleton className='h-5 w-full' />

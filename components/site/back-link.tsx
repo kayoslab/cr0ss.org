@@ -16,7 +16,7 @@ export function BackLink({
     <Link
       href={href}
       className={cn(
-        'text-ink-muted hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors',
+        'text-ink-muted hover:text-ink -my-3 inline-flex items-center gap-1.5 py-3 text-sm font-medium transition-colors',
         className
       )}
     >

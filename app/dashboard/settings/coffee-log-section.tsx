@@ -90,7 +90,7 @@ export function CoffeeLogSection({
           type='submit'
           form='form-coffee'
           {...blurOnMouseDown}
-          className='flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500 disabled:opacity-50'
+          className='flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800 disabled:opacity-50'
           disabled={!secretOK || savingCoffee}
         >
           {savingCoffee && <Spinner className='text-foreground/70' />}

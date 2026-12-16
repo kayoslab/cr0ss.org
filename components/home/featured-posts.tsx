@@ -25,7 +25,7 @@ export async function FeaturedPosts() {
         action={
           <Link
             href='/blog'
-            className='text-ink-muted hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors'
+            className='text-ink-muted hover:text-ink -my-3 inline-flex items-center gap-1.5 py-3 text-sm font-medium transition-colors'
           >
             All posts
             <ArrowRight className='size-4' aria-hidden='true' />

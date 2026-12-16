@@ -12,7 +12,7 @@ export default function BlogPostLoading() {
       aria-busy='true'
       aria-label='Loading post'
     >
-      <div className='mx-auto max-w-[44rem]'>
+      <div className='mx-auto max-w-[38rem]'>
         <Skeleton className='h-5 w-28' />
         <div className='mt-6 space-y-4'>
           <Skeleton className='h-4 w-64' />
@@ -27,9 +27,9 @@ export default function BlogPostLoading() {
         </div>
       </div>
 
-      <Skeleton className='mt-10 aspect-[16/9] w-full rounded-2xl' />
+      <Skeleton className='mx-auto mt-10 aspect-[16/9] w-full max-w-[38rem] rounded-2xl' />
 
-      <div className='mx-auto mt-10 max-w-[44rem] space-y-6'>
+      <div className='mx-auto mt-10 max-w-[38rem] space-y-6'>
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className='space-y-2'>
             <Skeleton className='h-5 w-full' />

@@ -47,7 +47,7 @@ async function ProjectContent({
   const isExternal = Boolean(project.external);
 
   return (
-    <Container className='max-w-3xl pt-8 pb-24 sm:pt-10'>
+    <Container className='max-w-2xl pt-8 pb-24 sm:pt-10'>
       <BackLink href='/portfolio'>Portfolio</BackLink>
 
       <header className='mt-6'>
@@ -66,7 +66,7 @@ async function ProjectContent({
           width={0}
           height={0}
           className='border-rule bg-surface-2 mt-8 aspect-[16/9] w-full rounded-2xl border object-cover'
-          sizes='(max-width: 768px) 100vw, 720px'
+          sizes='(max-width: 639px) calc(100vw - 40px), (max-width: 671px) calc(100vw - 48px), (max-width: 1023px) 624px, 608px'
           style={{ width: '100%', height: 'auto' }}
           priority={true}
           fetchPriority='high'
@@ -121,7 +121,7 @@ async function ProjectContent({
 function ContentLoading() {
   return (
     <Container
-      className='max-w-3xl pt-8 pb-24 sm:pt-10'
+      className='max-w-2xl pt-8 pb-24 sm:pt-10'
       aria-busy='true'
       aria-label='Loading project'
     >

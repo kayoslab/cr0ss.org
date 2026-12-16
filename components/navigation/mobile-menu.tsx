@@ -31,7 +31,7 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
     <>
       <button
         type='button'
-        className='text-ink-muted hover:bg-surface hover:text-ink -m-2 inline-flex size-10 items-center justify-center rounded-full transition-colors lg:hidden'
+        className='text-ink-muted hover:bg-surface hover:text-ink -m-2 inline-flex size-11 items-center justify-center rounded-full transition-colors lg:hidden'
         aria-label='Open main menu'
         aria-haspopup='dialog'
         aria-expanded={open}
@@ -59,14 +59,14 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
           <div className='flex items-center justify-between'>
             <Link
               href='/'
-              className='text-ink text-sm font-semibold tracking-tight'
+              className='text-ink inline-flex min-h-11 items-center text-sm font-semibold tracking-tight'
               onClick={close}
             >
               cr0ss.org
             </Link>
             <button
               type='button'
-              className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-10 items-center justify-center rounded-full transition-colors'
+              className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-11 items-center justify-center rounded-full transition-colors'
               aria-label='Close menu'
               onClick={close}
             >

@@ -31,7 +31,7 @@ export default function Navigation() {
         <div className='flex flex-1 items-center'>
           <Link
             href='/'
-            className='text-ink text-sm font-semibold tracking-tight transition-opacity hover:opacity-70'
+            className='text-ink inline-flex min-h-11 items-center text-sm font-semibold tracking-tight transition-opacity hover:opacity-70'
           >
             cr0ss.org
           </Link>

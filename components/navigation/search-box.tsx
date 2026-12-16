@@ -191,7 +191,7 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
         <button
           type='button'
           onClick={openSearch}
-          className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-10 items-center justify-center rounded-full transition-colors'
+          className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-11 items-center justify-center rounded-full transition-colors'
           aria-label='Open search'
           aria-keyshortcuts='/'
         >
@@ -245,12 +245,12 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
               }
               aria-keyshortcuts='/'
               tabIndex={variant === 'collapsible' && !expanded ? -1 : 0}
-              className='border-control bg-surface text-ink placeholder:text-ink-muted focus-visible:outline-focus h-10 w-full rounded-full border py-1.5 pr-10 pl-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+              className='border-control bg-surface text-ink placeholder:text-ink-muted focus-visible:outline-focus h-11 w-full rounded-full border py-1.5 pr-11 pl-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
               aria-label='Search blog posts'
             />
             <button
               type='submit'
-              className='text-ink-muted hover:bg-surface-2 hover:text-ink absolute top-1/2 right-1.5 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full transition-colors'
+              className='text-ink-muted hover:bg-surface-2 hover:text-ink absolute top-1/2 right-1.5 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full transition-colors'
               aria-label='Search'
             >
               <Search className='size-4' aria-hidden='true' />

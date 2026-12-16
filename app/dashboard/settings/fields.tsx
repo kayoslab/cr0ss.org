@@ -64,11 +64,13 @@ export function GoalField({
   onPeriodChange: (p: GoalPeriod) => void;
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 }) {
+  const id = React.useId();
   return (
     <div className='grid grid-cols-[1fr_auto] items-end gap-3'>
       <div className='flex flex-col space-y-2'>
-        <Label>{label}</Label>
+        <Label htmlFor={id}>{label}</Label>
         <Input
+          id={id}
           type='number'
           value={value}
           onChange={(e) => onValueChange(Number(e.target.value))}
@@ -79,7 +81,7 @@ export function GoalField({
         value={period}
         onValueChange={(v: string) => onPeriodChange(v as GoalPeriod)}
       >
-        <SelectTrigger className='w-[120px]'>
+        <SelectTrigger className='w-[120px]' aria-label={`${label} period`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -95,11 +97,13 @@ export function GoalField({
 export function Field(
   props: React.InputHTMLAttributes<HTMLInputElement> & { label?: string }
 ) {
-  const { label, ...rest } = props;
+  const generatedId = React.useId();
+  const { label, id: providedId, ...rest } = props;
+  const id = providedId ?? generatedId;
   return (
     <div className='flex flex-col space-y-2'>
-      {label && <Label>{label}</Label>}
-      <Input {...rest} />
+      {label && <Label htmlFor={id}>{label}</Label>}
+      <Input {...rest} id={id} />
     </div>
   );
 }
@@ -121,6 +125,7 @@ export function NumField({
   placeholder?: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 }) {
+  const id = React.useId();
   const [text, setText] = useState<string>(() =>
     Number.isFinite(value) ? String(value) : ''
   );
@@ -145,8 +150,9 @@ export function NumField({
 
   return (
     <div className='flex flex-col space-y-2'>
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Input
+        id={id}
         type='text'
         inputMode='decimal'
         pattern='^-?[0-9]*([.,][0-9]+)?$'
@@ -199,12 +205,13 @@ export function SelectField({
 
   // Filter out empty value options (Radix UI doesn't allow empty string values)
   const options = allOptions.filter((opt) => opt.props.value !== '');
+  const id = React.useId();
 
   return (
     <div className='flex flex-col space-y-2'>
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Select value={value || undefined} onValueChange={onChange}>
-        <SelectTrigger>
+        <SelectTrigger id={id} aria-label={label}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -234,6 +241,7 @@ export function TimeField({
   value: string; // expected "HH:mm"
   onChange: (v: string) => void;
 }) {
+  const id = React.useId();
   const [text, setText] = useState<string>(() => normalize(value));
 
   // keep local text in sync when parent updates externally
@@ -290,9 +298,10 @@ export function TimeField({
 
   return (
     <div className='flex flex-col space-y-2'>
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <div className='flex gap-2'>
         <Input
+          id={id}
           type='text'
           inputMode='numeric'
           pattern='^\d{2}:\d{2}$'

@@ -22,7 +22,7 @@ export function DesktopNav({ links }: { links: NavLink[] }) {
             href={link.href}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
+              'inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
               isActive
                 ? 'bg-surface text-ink ring-rule ring-1'
                 : 'text-ink-muted hover:bg-surface hover:text-ink'
