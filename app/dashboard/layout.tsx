@@ -13,7 +13,6 @@ const marketingLinks = [
   { href: '/', label: 'Home' },
   { href: '/blog', label: 'Blog' },
   { href: '/portfolio', label: 'Portfolio' },
-  { href: '/coffee', label: 'Coffee' },
   { href: '/page/contact', label: 'Contact' },
 ];
 
