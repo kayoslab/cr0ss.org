@@ -43,6 +43,11 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
         onClick={() => {
           setOpen(true);
           dialogRef.current?.showModal();
+          // showModal() focuses the first link, and mobile Safari treats
+          // that as :focus-visible, outlining the brand link on every tap.
+          // Holding focus on the panel keeps the trap; Tab still reaches
+          // the link with its ring.
+          dialogRef.current?.focus();
         }}
       >
         <Menu className='size-5' aria-hidden='true' />
@@ -51,8 +56,9 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
         ref={dialogRef}
         id='mobile-menu'
         aria-label='Menu'
+        tabIndex={-1}
         onClose={() => setOpen(false)}
-        className='bg-paper text-ink backdrop:bg-ink/50 my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain p-0 shadow-2xl sm:max-w-sm'
+        className='bg-paper text-ink backdrop:bg-ink/50 my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain p-0 shadow-2xl outline-none sm:max-w-sm'
         // A click on the dialog element itself landed on the backdrop; the
         // panel's content fills it, so clicks inside never target it.
         onClick={(e) => {
