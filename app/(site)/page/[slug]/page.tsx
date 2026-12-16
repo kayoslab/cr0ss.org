@@ -75,8 +75,8 @@ function ContentLoading() {
           <div className='space-y-4'>
             <Skeleton className='h-10 w-2/3 sm:h-12' />
           </div>
-          <div className='space-y-8 lg:space-y-10'>
-            <Skeleton className='aspect-video w-full rounded-xl' />
+          <div className='grid gap-8 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]'>
+            <Skeleton className='mx-auto aspect-square w-full max-w-xs rounded-xl md:mx-0 md:max-w-none' />
             <div className='space-y-6'>
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className='space-y-2'>

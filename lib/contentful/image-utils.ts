@@ -67,6 +67,15 @@ export const imagePresets = {
     format: 'webp' as const,
   },
 
+  /** Square header image for static pages, cropped for the side-by-side layout */
+  pageHero: {
+    width: 800,
+    height: 800,
+    fit: 'fill' as const,
+    quality: 85,
+    format: 'webp' as const,
+  },
+
   /** Grid/card thumbnails (4:3 aspect ratio)
    * Sized for 3-column grid (max ~427px per column)
    * 600px width covers 2x retina displays at ~85% efficiency
