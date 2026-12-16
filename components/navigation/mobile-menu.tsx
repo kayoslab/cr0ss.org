@@ -4,7 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import {
+  BRAND_LINK,
+  HEADER_ACTIONS,
+  HEADER_ICON_BUTTON,
+  HEADER_ROW,
+  HEADER_RULE,
+} from '@/components/navigation/header-bar';
 import { SearchBox } from '@/components/navigation/search-box';
+import { ThemeToggle } from '@/components/theme-toggle';
 import type { NavLink } from '@/lib/navigation';
 import { isNavLinkActive } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -35,7 +43,7 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
     <>
       <button
         type='button'
-        className='text-ink-muted hover:bg-surface hover:text-ink -m-2 inline-flex size-11 items-center justify-center rounded-full transition-colors lg:hidden'
+        className={cn(HEADER_ICON_BUTTON, 'lg:hidden')}
         aria-label='Open main menu'
         aria-haspopup='dialog'
         aria-expanded={open}
@@ -65,25 +73,28 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
           if (e.target === e.currentTarget) close();
         }}
       >
-        <div className='flex min-h-full flex-col px-6 py-6'>
-          <div className='flex items-center justify-between'>
-            <Link
-              href='/'
-              className='text-ink inline-flex min-h-11 items-center text-sm font-semibold tracking-tight'
-              onClick={close}
-            >
-              cr0ss.org
-            </Link>
-            <button
-              type='button'
-              className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-11 items-center justify-center rounded-full transition-colors'
-              aria-label='Close menu'
-              onClick={close}
-            >
-              <X className='size-5' aria-hidden='true' />
-            </button>
+        <div className='flex min-h-full flex-col'>
+          {/* Same bar as the site header, so the logo and theme toggle stay
+              put and the menu icon turns into the close icon in place. */}
+          <div className={HEADER_RULE}>
+            <div className={HEADER_ROW}>
+              <Link href='/' className={BRAND_LINK} onClick={close}>
+                cr0ss.org
+              </Link>
+              <div className={HEADER_ACTIONS}>
+                <ThemeToggle />
+                <button
+                  type='button'
+                  className={HEADER_ICON_BUTTON}
+                  aria-label='Close menu'
+                  onClick={close}
+                >
+                  <X className='size-5' aria-hidden='true' />
+                </button>
+              </div>
+            </div>
           </div>
-          <div className='mt-6'>
+          <div className='px-5 py-6 sm:px-6'>
             {open && (
               <SearchBox
                 variant='inline'
@@ -91,28 +102,28 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
                 onNavigate={close}
               />
             )}
+            <nav className='mt-6 flex flex-col gap-1' aria-label='Mobile'>
+              {links.map((link) => {
+                const isActive = isNavLinkActive(link.href, pathname);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'rounded-xl px-3 py-2.5 text-base font-medium transition-colors',
+                      isActive
+                        ? 'bg-surface text-ink ring-rule ring-1'
+                        : 'text-ink hover:bg-surface'
+                    )}
+                    onClick={close}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
-          <nav className='mt-6 flex flex-col gap-1' aria-label='Mobile'>
-            {links.map((link) => {
-              const isActive = isNavLinkActive(link.href, pathname);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={cn(
-                    'rounded-xl px-3 py-2.5 text-base font-medium transition-colors',
-                    isActive
-                      ? 'bg-surface text-ink ring-rule ring-1'
-                      : 'text-ink hover:bg-surface'
-                  )}
-                  onClick={close}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
         </div>
       </dialog>
     </>

@@ -1,9 +1,16 @@
 import Link from 'next/link';
 import { SearchBox } from '@/components/navigation/search-box';
 import { DesktopNav } from '@/components/navigation/desktop-nav';
+import {
+  BRAND_LINK,
+  HEADER_ACTIONS,
+  HEADER_ROW,
+  HEADER_RULE,
+} from '@/components/navigation/header-bar';
 import { MobileMenu } from '@/components/navigation/mobile-menu';
 import { ThemeToggle } from '@/components/theme-toggle';
 import type { NavLink } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
 
 export type { NavLink } from '@/lib/navigation';
 
@@ -21,21 +28,20 @@ export const NAV_LINKS: NavLink[] = [
  */
 export default function Navigation() {
   return (
-    <header className='border-rule/80 bg-paper/85 sticky top-0 z-40 border-b backdrop-blur-xl'>
-      <nav
-        className='mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8'
-        aria-label='Global'
-      >
+    <header
+      className={cn(
+        HEADER_RULE,
+        'bg-paper/85 sticky top-0 z-40 backdrop-blur-xl'
+      )}
+    >
+      <nav className={cn(HEADER_ROW, 'mx-auto max-w-7xl')} aria-label='Global'>
         <div className='flex flex-1 items-center'>
-          <Link
-            href='/'
-            className='text-ink inline-flex min-h-11 items-center text-sm font-semibold tracking-tight transition-opacity hover:opacity-70'
-          >
+          <Link href='/' className={BRAND_LINK}>
             cr0ss.org
           </Link>
         </div>
         <DesktopNav links={NAV_LINKS} />
-        <div className='flex flex-1 items-center justify-end gap-1 sm:gap-2'>
+        <div className={HEADER_ACTIONS}>
           <div className='hidden lg:flex'>
             <SearchBox variant='collapsible' inputId='search-input-desktop' />
           </div>
