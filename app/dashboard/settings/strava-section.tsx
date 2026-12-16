@@ -133,34 +133,34 @@ export function StravaSection({
   return (
     <Card title='Strava Integration'>
       <div className='space-y-4'>
-        <p className='text-sm text-neutral-600'>
+        <p className='text-muted-foreground text-sm'>
           Connect your Strava account to automatically import running and other
           workout activities.
         </p>
 
         {!secretOK ? (
-          <div className='rounded-md border border-amber-200 bg-amber-50 p-4'>
-            <p className='text-sm text-amber-800'>
+          <div className='rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40'>
+            <p className='text-sm text-amber-800 dark:text-amber-300'>
               Please enter and validate your API secret above to manage Strava
               integration.
             </p>
           </div>
         ) : loadingStrava ? (
-          <div className='flex items-center gap-2 text-sm text-neutral-500'>
-            <Spinner className='text-black/80' />
+          <div className='text-muted-foreground flex items-center gap-2 text-sm'>
+            <Spinner className='text-foreground/70' />
             Loading Strava status...
           </div>
         ) : stravaStatus?.connected ? (
           <div className='space-y-3'>
             <div className='flex items-center gap-2'>
               <div className='h-2 w-2 rounded-full bg-green-500' />
-              <span className='text-sm font-medium text-green-700'>
+              <span className='text-sm font-medium text-green-700 dark:text-green-300'>
                 Connected
               </span>
             </div>
 
             {stravaStatus.athlete && (
-              <div className='text-sm text-neutral-600'>
+              <div className='text-muted-foreground text-sm'>
                 Athlete:{' '}
                 <span className='font-medium'>
                   {stravaStatus.athlete.name || `ID ${stravaStatus.athlete.id}`}
@@ -169,7 +169,7 @@ export function StravaSection({
             )}
 
             {stravaStatus.lastSync && (
-              <div className='text-sm text-neutral-500'>
+              <div className='text-muted-foreground text-sm'>
                 Last sync: {new Date(stravaStatus.lastSync).toLocaleString()}
               </div>
             )}
@@ -183,7 +183,7 @@ export function StravaSection({
                   'bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50'
                 )}
               >
-                {syncingStrava && <Spinner className='text-black/80' />}
+                {syncingStrava && <Spinner className='text-foreground/70' />}
                 {syncingStrava ? 'Syncing...' : 'Sync Now'}
               </button>
 
@@ -192,7 +192,7 @@ export function StravaSection({
                 disabled={loadingStrava || !secretOK}
                 className={cls(
                   'rounded-md px-4 py-2',
-                  'border border-neutral-300 text-neutral-700 hover:bg-neutral-50 disabled:opacity-50'
+                  'border-input text-foreground hover:bg-muted/50 border disabled:opacity-50'
                 )}
               >
                 Refresh Status
@@ -203,7 +203,7 @@ export function StravaSection({
                 disabled={loadingStrava || !secretOK}
                 className={cls(
                   'rounded-md px-4 py-2',
-                  'border border-red-300 text-red-700 hover:bg-red-50 disabled:opacity-50'
+                  'border border-red-300 text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/40'
                 )}
               >
                 Disconnect
@@ -213,8 +213,8 @@ export function StravaSection({
         ) : (
           <div className='space-y-3'>
             <div className='flex items-center gap-2'>
-              <div className='h-2 w-2 rounded-full bg-neutral-400' />
-              <span className='text-sm font-medium text-neutral-600'>
+              <div className='bg-muted-foreground h-2 w-2 rounded-full' />
+              <span className='text-muted-foreground text-sm font-medium'>
                 Not connected
               </span>
             </div>
@@ -227,13 +227,13 @@ export function StravaSection({
                 'bg-orange-600 text-white hover:bg-orange-500 disabled:opacity-50'
               )}
             >
-              {loadingStrava && <Spinner className='text-black/80' />}
+              {loadingStrava && <Spinner className='text-foreground/70' />}
               Connect Strava
             </button>
           </div>
         )}
 
-        <p className='text-xs text-neutral-500'>
+        <p className='text-muted-foreground text-xs'>
           New activities will be automatically imported via webhook. Use "Sync
           Now" to import recent activities (last 30 days).
         </p>

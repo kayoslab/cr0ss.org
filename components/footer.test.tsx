@@ -15,7 +15,7 @@ describe('Footer', () => {
     expect(getByText(`© ${currentYear} Simon Krüger`)).toBeInTheDocument();
   });
 
-  it('does not render the old link columns or tagline', () => {
+  it('does not render the old link columns, tagline or wordmark', () => {
     const { queryByText } = render(<Footer />);
 
     for (const text of [
@@ -24,6 +24,7 @@ describe('Footer', () => {
       'Social',
       'All rights reserved',
       'Personal and professional website',
+      'cr0ss.mind',
     ]) {
       expect(queryByText(new RegExp(text))).not.toBeInTheDocument();
     }
@@ -58,15 +59,17 @@ describe('Footer', () => {
     expect(getAllByRole('link')).toHaveLength(4);
   });
 
-  it('lays the copyright and icons out on one row', () => {
+  it('lays the copyright and icons out responsively', () => {
     const { container } = render(<Footer />);
 
     const footer = container.querySelector('footer');
-    expect(footer).toHaveClass('border-t', 'bg-white');
+    expect(footer).toHaveClass('border-t', 'border-rule');
     expect(footer?.firstElementChild).toHaveClass(
       'flex',
-      'items-center',
-      'justify-between'
+      'flex-col',
+      'sm:flex-row',
+      'sm:items-center',
+      'sm:justify-between'
     );
   });
 });

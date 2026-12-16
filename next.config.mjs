@@ -2,10 +2,16 @@
 import { fileURLToPath } from 'node:url';
 import createJiti from 'jiti';
 import { withBotId } from 'botid/next/config';
+import { wgslTurbopackRule } from '@vgpu/wgsl/next';
 const jiti = createJiti(fileURLToPath(import.meta.url));
 jiti('./env');
 
 const nextConfig = {
+  turbopack: {
+    rules: {
+      '*.wgsl': wgslTurbopackRule(),
+    },
+  },
   // Cache Components: dynamic by default, `'use cache'` opts data into the
   // cache. Profiles below are referenced by name via cacheLife() — see
   // lib/cache/tags.ts for which data uses which.

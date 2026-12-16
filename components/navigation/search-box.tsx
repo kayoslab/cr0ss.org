@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { Search } from 'lucide-react';
 import type { AlgoliaHit, SearchAPIResponse } from '@/lib/algolia/client';
 import { SearchResult } from '@/components/search/search-result';
+import { cn } from '@/lib/utils';
 
 interface SearchBoxProps {
   /**
@@ -23,6 +24,7 @@ interface SearchBoxProps {
  */
 export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
   const router = useRouter();
+  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [expanded, setExpanded] = useState(variant === 'inline');
   const [query, setQuery] = useState('');
@@ -33,39 +35,63 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [error, setError] = useState<string | null>(null);
 
+  const hasQuery = query.trim().length > 0;
+  const showDropdown = showSuggestions && hasQuery;
+  const listboxId = `${inputId}-listbox`;
+
   useEffect(() => {
-    if (query.trim().length === 0) return;
+    const q = query.trim();
+    if (!q) return;
+
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
         setIsLoading(true);
         setError(null);
         const response = await fetch(
-          `/api/algolia/search?q=${encodeURIComponent(query)}`
+          `/api/algolia/search?q=${encodeURIComponent(q)}`,
+          { signal: controller.signal }
         );
         if (!response.ok) throw new Error('Search failed');
         const data: SearchAPIResponse = await response.json();
         setSuggestions(data.hits);
         setQueryID(data.queryID);
+        setSelectedIndex(-1);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error('Error fetching suggestions:', err);
         setError('Search temporarily unavailable');
         setSuggestions([]);
+        setSelectedIndex(-1);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     }, 300);
-    return () => clearTimeout(timer);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query]);
 
   // "/" focuses the desktop search from anywhere on the page.
   useEffect(() => {
     if (variant !== 'collapsible') return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === '/' && e.target === document.body) {
-        e.preventDefault();
-        setExpanded(true);
-        requestAnimationFrame(() => inputRef.current?.focus());
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!window.matchMedia('(min-width: 1024px)').matches) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
       }
+      e.preventDefault();
+      setExpanded(true);
+      requestAnimationFrame(() => inputRef.current?.focus());
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -73,6 +99,7 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
 
   const finish = () => {
     setQuery('');
+    setSuggestions([]);
     setShowSuggestions(false);
     setSelectedIndex(-1);
     if (variant === 'collapsible') setExpanded(false);
@@ -100,7 +127,14 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!showSuggestions) return;
+    if (!showDropdown) {
+      if (e.key === 'Escape' && variant === 'collapsible') {
+        setExpanded(false);
+        setQuery('');
+      }
+      return;
+    }
+
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
@@ -108,86 +142,118 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
         break;
       case 'ArrowUp':
         e.preventDefault();
-        setSelectedIndex((i) => (i > -1 ? i - 1 : i));
+        setSelectedIndex((i) => (i > 0 ? i - 1 : 0));
         break;
       case 'Enter':
-        if (selectedIndex >= 0) {
+        if (selectedIndex >= 0 && suggestions[selectedIndex]) {
           e.preventDefault();
           choose(suggestions[selectedIndex]);
         }
         break;
       case 'Escape':
+        e.preventDefault();
         setShowSuggestions(false);
         setSelectedIndex(-1);
         break;
     }
   };
 
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setShowSuggestions(false);
+      setSelectedIndex(-1);
+      if (variant === 'collapsible' && !query) setExpanded(false);
+    }
+  };
+
+  const openSearch = () => {
+    setExpanded(true);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
   const status = isLoading
     ? 'Searching...'
     : error
       ? `Search error: ${error}`
-      : showSuggestions && suggestions.length > 0
+      : showDropdown && suggestions.length > 0
         ? `Found ${suggestions.length} result${suggestions.length === 1 ? '' : 's'}`
-        : showSuggestions && query
+        : showDropdown && hasQuery
           ? 'No results found'
           : '';
 
   return (
-    <div className='relative flex items-center'>
+    <div
+      ref={containerRef}
+      onBlur={handleBlur}
+      className='relative flex items-center'
+    >
       {variant === 'collapsible' && !expanded && (
         <button
           type='button'
-          onClick={() => {
-            setExpanded(true);
-            requestAnimationFrame(() => inputRef.current?.focus());
-          }}
-          className='p-2 text-gray-500 transition-colors hover:text-gray-700'
+          onClick={openSearch}
+          className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-10 items-center justify-center rounded-full transition-colors'
           aria-label='Open search'
+          aria-keyshortcuts='/'
         >
-          <MagnifyingGlassIcon className='h-5 w-5' />
+          <Search className='size-[18px]' aria-hidden='true' />
         </button>
       )}
 
       <div
-        className={
+        className={cn(
+          'relative',
           variant === 'collapsible'
-            ? `relative transition-all duration-200 ${expanded ? 'w-64' : 'invisible w-0'}`
-            : 'relative w-full'
-        }
+            ? `${expanded ? 'w-64' : 'invisible w-0'} transition-all duration-200`
+            : 'w-full'
+        )}
+        aria-hidden={variant === 'collapsible' && !expanded}
       >
-        <form onSubmit={submit} className='flex items-center'>
+        <form onSubmit={submit} className='flex items-center overflow-hidden'>
           <div className='relative w-full'>
             <input
               ref={inputRef}
               id={inputId}
-              type='text'
+              type='search'
               value={query}
               onChange={(e) => {
-                setQuery(e.target.value);
-                if (!e.target.value.trim()) {
+                const value = e.target.value;
+                setQuery(value);
+                setShowSuggestions(value.trim().length > 0);
+                if (!value.trim()) {
                   setSuggestions([]);
+                  setQueryID(null);
                   setError(null);
+                  setIsLoading(false);
+                  setSelectedIndex(-1);
                 }
               }}
-              onFocus={() => setShowSuggestions(true)}
-              onBlur={() => {
-                setTimeout(() => {
-                  setShowSuggestions(false);
-                  if (variant === 'collapsible' && !query) setExpanded(false);
-                }, 200);
+              onFocus={() => {
+                if (hasQuery) setShowSuggestions(true);
               }}
               onKeyDown={onKeyDown}
               placeholder='Search...'
-              className='w-full rounded-md border border-gray-300 py-1.5 pr-10 pl-3 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden'
+              autoComplete='off'
+              spellCheck={false}
+              role='combobox'
+              aria-expanded={showDropdown}
+              aria-controls={listboxId}
+              aria-autocomplete='list'
+              aria-activedescendant={
+                showDropdown && selectedIndex >= 0
+                  ? `${inputId}-option-${selectedIndex}`
+                  : undefined
+              }
+              aria-keyshortcuts='/'
+              tabIndex={variant === 'collapsible' && !expanded ? -1 : 0}
+              className='border-control bg-surface text-ink placeholder:text-ink-muted focus-visible:outline-focus h-10 w-full rounded-full border py-1.5 pr-10 pl-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
               aria-label='Search blog posts'
             />
             <button
               type='submit'
-              className='absolute top-1/2 right-2 -translate-y-1/2'
+              className='text-ink-muted hover:bg-surface-2 hover:text-ink absolute top-1/2 right-1.5 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full transition-colors'
               aria-label='Search'
             >
-              <MagnifyingGlassIcon className='h-4 w-4 text-gray-500' />
+              <Search className='size-4' aria-hidden='true' />
             </button>
           </div>
         </form>
@@ -201,23 +267,31 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
           {status}
         </div>
 
-        {showSuggestions && (
-          <div className='absolute top-full right-0 left-0 z-100 mt-2 rounded-md border border-gray-200 bg-white shadow-lg'>
+        {showDropdown && (
+          <div
+            id={listboxId}
+            role='listbox'
+            aria-label='Search suggestions'
+            className='border-rule bg-surface absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-2xl border p-1 shadow-xl'
+          >
             {isLoading ? (
-              <div className='px-4 py-2 text-sm text-gray-500'>Loading...</div>
+              <div className='text-ink-muted px-4 py-3 text-sm'>
+                Searching...
+              </div>
             ) : error ? (
-              <div className='px-4 py-2 text-sm text-red-500'>{error}</div>
+              <div className='text-danger px-4 py-3 text-sm'>{error}</div>
             ) : suggestions.length > 0 ? (
               suggestions.map((hit, index) => (
                 <SearchResult
                   key={hit.objectID}
+                  id={`${inputId}-option-${index}`}
                   hit={hit}
                   onClick={choose}
                   isSelected={index === selectedIndex}
                 />
               ))
             ) : (
-              <div className='px-4 py-2 text-sm text-gray-500'>
+              <div className='text-ink-muted px-4 py-3 text-sm'>
                 No results found
               </div>
             )}

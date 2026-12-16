@@ -51,7 +51,7 @@ export function Panel({
 
 function Empty({ hint }: { hint?: string }) {
   return (
-    <div className='text-sm text-neutral-500'>
+    <div className='text-muted-foreground text-sm'>
       No data yet{hint ? ` — ${hint}` : ''}.
     </div>
   );
@@ -70,7 +70,7 @@ export function Donut({
   if (isLoading) {
     return (
       <Panel title={title}>
-        <div className='h-64 w-full animate-pulse rounded-lg bg-neutral-100/60' />
+        <div className='bg-muted/60 h-64 w-full animate-pulse rounded-lg' />
       </Panel>
     );
   }
@@ -163,7 +163,7 @@ export function Line({
   if (isLoading) {
     return (
       <Panel title={title}>
-        <div className='h-64 w-full animate-pulse rounded-lg bg-neutral-100/60' />
+        <div className='bg-muted/60 h-64 w-full animate-pulse rounded-lg' />
       </Panel>
     );
   }
@@ -194,7 +194,7 @@ export function Line({
           data={data}
           margin={{ top: 5, right: 10, left: 10, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray='3 3' className='stroke-neutral-200' />
+          <CartesianGrid strokeDasharray='3 3' className='stroke-border' />
           <XAxis
             dataKey={index}
             tickLine={false}
@@ -268,7 +268,7 @@ export function Area({
   if (isLoading) {
     return (
       <Panel title={title}>
-        <div className='h-64 w-full animate-pulse rounded-lg bg-neutral-100/60' />
+        <div className='bg-muted/60 h-64 w-full animate-pulse rounded-lg' />
       </Panel>
     );
   }
@@ -299,7 +299,7 @@ export function Area({
           data={data}
           margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray='3 3' className='stroke-neutral-200' />
+          <CartesianGrid strokeDasharray='3 3' className='stroke-border' />
           <XAxis
             dataKey={index}
             tickLine={false}
@@ -376,7 +376,7 @@ export function Scatter({
   if (isLoading) {
     return (
       <Panel title={title}>
-        <div className='h-64 w-full animate-pulse rounded-lg bg-neutral-100/60' />
+        <div className='bg-muted/60 h-64 w-full animate-pulse rounded-lg' />
       </Panel>
     );
   }
@@ -419,7 +419,7 @@ export function Scatter({
     <Panel title={title}>
       <ChartContainer config={chartConfig} className='h-64 w-full'>
         <ScatterChart margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-          <CartesianGrid strokeDasharray='3 3' className='stroke-neutral-200' />
+          <CartesianGrid strokeDasharray='3 3' className='stroke-border' />
           <XAxis
             dataKey={x}
             type='number'
@@ -525,7 +525,7 @@ export function Bars({
   if (isLoading) {
     return (
       <Panel title={title}>
-        <div className='min-h-28 w-full animate-pulse rounded-lg bg-neutral-100/60' />
+        <div className='bg-muted/60 min-h-28 w-full animate-pulse rounded-lg' />
       </Panel>
     );
   }
@@ -624,7 +624,7 @@ export function Progress({
             <span>
               {fmt(v)} / {fmt(t)}
             </span>
-            <span className='text-neutral-500'>{Math.round(pct)}%</span>
+            <span className='text-muted-foreground'>{Math.round(pct)}%</span>
           </div>
           <ProgressBar value={pct} className='h-2' />
         </div>

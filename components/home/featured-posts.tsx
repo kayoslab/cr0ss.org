@@ -1,8 +1,11 @@
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { getFeaturedPosts } from '@/lib/blog/featured';
 import {
   RecommendationCard,
   toCardPost,
 } from '@/components/blog/recommendation-card';
+import { SectionHeader } from '@/components/site/section-header';
 
 /**
  * Trending (or recent) posts on the home page. Rendered on the server from
@@ -14,20 +17,31 @@ export async function FeaturedPosts() {
   if (posts.length === 0) return null;
 
   return (
-    <div className='mt-16'>
-      <h2 className='mb-8 text-3xl font-bold tracking-tight text-gray-900'>
-        {isTrending ? 'Trending Posts' : 'Featured Posts'}
-      </h2>
-      <div className='grid gap-8 md:grid-cols-2 lg:grid-cols-3'>
+    <section aria-labelledby='featured-posts-heading'>
+      <SectionHeader
+        id='featured-posts-heading'
+        eyebrow='Writing'
+        title={isTrending ? 'Trending posts' : 'Featured posts'}
+        action={
+          <Link
+            href='/blog'
+            className='text-ink-muted hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors'
+          >
+            All posts
+            <ArrowRight className='size-4' aria-hidden='true' />
+          </Link>
+        }
+      />
+      <div className='mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
         {posts.map((post, index) => (
           <RecommendationCard
             key={post.slug}
             post={toCardPost(post)}
-            // On phones this card, not the avatar, is the LCP element.
+            // On phones this card, not the hero visual, is the LCP element.
             eager={index === 0}
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

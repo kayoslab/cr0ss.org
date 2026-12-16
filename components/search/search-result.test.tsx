@@ -68,9 +68,7 @@ describe('SearchResult', () => {
       />
     );
 
-    // Check no category badges are rendered
-    const categorySpans = container.querySelectorAll('[class*="bg-gray-100"]');
-    expect(categorySpans).toHaveLength(0);
+    expect(container.querySelectorAll('.rounded-full')).toHaveLength(0);
   });
 
   it('should call onClick with hit when clicked', () => {
@@ -78,8 +76,8 @@ describe('SearchResult', () => {
       <SearchResult hit={mockHit} onClick={mockOnClick} isSelected={false} />
     );
 
-    const button = getByRole('button');
-    fireEvent.click(button);
+    const option = getByRole('option');
+    fireEvent.click(option);
 
     expect(mockOnClick).toHaveBeenCalledWith(mockHit);
     expect(mockOnClick).toHaveBeenCalledTimes(1);
@@ -90,8 +88,9 @@ describe('SearchResult', () => {
       <SearchResult hit={mockHit} onClick={mockOnClick} isSelected={true} />
     );
 
-    const button = getByRole('button');
-    expect(button).toHaveClass('bg-blue-50');
+    const option = getByRole('option');
+    expect(option).toHaveAttribute('aria-selected', 'true');
+    expect(option).toHaveClass('bg-surface-2');
   });
 
   it('should apply hover styling when isSelected is false', () => {
@@ -99,16 +98,18 @@ describe('SearchResult', () => {
       <SearchResult hit={mockHit} onClick={mockOnClick} isSelected={false} />
     );
 
-    const button = getByRole('button');
-    expect(button).toHaveClass('hover:bg-gray-50');
+    const option = getByRole('option');
+    expect(option).toHaveAttribute('aria-selected', 'false');
+    expect(option).toHaveClass('hover:bg-surface-2/70');
   });
 
-  it('should render as a button element', () => {
-    const { getByRole } = render(
+  it('should render as a button element with option semantics', () => {
+    const { container, getByRole } = render(
       <SearchResult hit={mockHit} onClick={mockOnClick} isSelected={false} />
     );
 
-    expect(getByRole('button')).toBeInTheDocument();
+    expect(getByRole('option').tagName).toBe('BUTTON');
+    expect(container.querySelector('button')).toHaveAttribute('type', 'button');
   });
 
   it('should limit displayed categories to 2 and show overflow count', () => {
@@ -125,15 +126,12 @@ describe('SearchResult', () => {
       />
     );
 
-    // Should show first 2 categories
     expect(getByText('tech')).toBeInTheDocument();
     expect(getByText('programming')).toBeInTheDocument();
 
-    // Should NOT show remaining categories directly
     expect(queryByText('react')).not.toBeInTheDocument();
     expect(queryByText('typescript')).not.toBeInTheDocument();
 
-    // Should show overflow count
     expect(getByText('+2')).toBeInTheDocument();
   });
 
@@ -142,8 +140,7 @@ describe('SearchResult', () => {
       <SearchResult hit={mockHit} onClick={mockOnClick} isSelected={false} />
     );
 
-    const button = getByRole('button');
-    expect(button).toHaveClass('text-left');
+    expect(getByRole('option')).toHaveClass('text-left');
   });
 
   it('should render with minimal data (only title)', () => {
@@ -178,6 +175,7 @@ describe('SearchResult', () => {
 
     const img = container.querySelector('img');
     expect(img).toBeInTheDocument();
+    expect(img).toHaveAttribute('alt', '');
   });
 
   it('should not render thumbnail when no image', () => {
@@ -185,25 +183,24 @@ describe('SearchResult', () => {
       <SearchResult hit={mockHit} onClick={mockOnClick} isSelected={false} />
     );
 
-    const img = container.querySelector('img');
-    expect(img).not.toBeInTheDocument();
+    expect(container.querySelector('img')).not.toBeInTheDocument();
   });
 
-  it('should render arrow indicator', () => {
+  it('should render a decorative arrow indicator', () => {
     const { container } = render(
       <SearchResult hit={mockHit} onClick={mockOnClick} isSelected={false} />
     );
 
     const svg = container.querySelector('svg');
     expect(svg).toBeInTheDocument();
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('should apply selected styling to arrow when selected', () => {
+  it('should apply selected styling to the arrow when selected', () => {
     const { container } = render(
       <SearchResult hit={mockHit} onClick={mockOnClick} isSelected={true} />
     );
 
-    const arrowContainer = container.querySelector('.text-blue-500');
-    expect(arrowContainer).toBeInTheDocument();
+    expect(container.querySelector('svg')).toHaveClass('text-ink');
   });
 });

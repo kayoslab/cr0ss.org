@@ -13,7 +13,7 @@ export function CoffeeTableSection({ coffees }: CoffeeTableSectionProps) {
       <div className='overflow-x-auto'>
         <table className='w-full text-sm'>
           <thead>
-            <tr className='text-left text-neutral-500'>
+            <tr className='text-muted-foreground text-left'>
               <th className='py-2'>ID</th>
               <th className='py-2'>Name</th>
               <th className='py-2'>Roaster</th>
@@ -22,13 +22,13 @@ export function CoffeeTableSection({ coffees }: CoffeeTableSectionProps) {
           <tbody>
             {coffees.length === 0 ? (
               <tr>
-                <td colSpan={3} className='py-3 text-neutral-500'>
+                <td colSpan={3} className='text-muted-foreground py-3'>
                   No coffee entries found.
                 </td>
               </tr>
             ) : (
               coffees.map((c) => (
-                <tr key={c.id} className='border-t border-neutral-200'>
+                <tr key={c.id} className='border-border border-t'>
                   <td className='py-2 font-mono text-xs'>{c.id}</td>
                   <td className='py-2'>{c.name}</td>
                   <td className='py-2'>{c.roaster}</td>

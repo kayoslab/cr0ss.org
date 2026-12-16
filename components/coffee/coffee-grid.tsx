@@ -1,6 +1,12 @@
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { CoffeeProps } from '@/lib/contentful/api/props/coffee';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Container } from '@/components/site/container';
+import { PageHeader } from '@/components/site/page-header';
+import { Pagination } from '@/components/site/pagination';
+import { Skeleton } from '@/components/site/skeleton';
+import { StatePanel } from '@/components/site/state-panel';
+import { Tag } from '@/components/site/tag';
 
 interface CoffeeGridProps {
   coffees: CoffeeProps[];
@@ -13,21 +19,6 @@ interface CoffeeGridProps {
 const INTRO =
   "A history of specialty coffee I've been experimenting with, along with brew recipes and recommendations for fellow coffee nerds.";
 
-// Layout classes shared by the grid and its skeleton (see BlogGrid).
-const layout = {
-  section: 'w-full max-w-7xl mx-auto',
-  inner: 'space-y-12 px-4 md:px-6',
-  header: 'space-y-4',
-  title: 'text-4xl font-bold tracking-tighter sm:text-5xl',
-  intro: 'text-lg text-neutral-600 max-w-3xl',
-  grid: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6',
-  card: 'group block p-6 bg-white border border-neutral-200 rounded-lg hover:shadow-lg transition-shadow',
-  pagination: 'flex justify-center gap-2 pt-8',
-  pageButton:
-    'px-4 py-2 text-sm font-medium text-neutral-900 bg-neutral-100 rounded-md hover:bg-neutral-200',
-  pageLabel: 'px-4 py-2 text-sm font-medium text-neutral-900',
-} as const;
-
 export default function CoffeeGrid({
   coffees,
   currentPage,
@@ -35,128 +26,111 @@ export default function CoffeeGrid({
   basePath,
   title,
 }: CoffeeGridProps) {
+  const pageHref = (page: number) =>
+    page === 1 ? basePath : `${basePath}/page/${page}`;
+
   return (
-    <section className={layout.section}>
-      <div className={layout.inner}>
-        <div className={layout.header}>
-          <h1 className={layout.title}>{title}</h1>
-          <p className={layout.intro}>{INTRO}</p>
-        </div>
-        <div className='space-y-12'>
-          <div className={layout.grid}>
-            {coffees.map((coffee) => (
-              <Link
-                key={coffee.sys.id}
-                href={`/coffee/${coffee.slug}`}
-                className={layout.card}
-              >
-                <div className='space-y-2'>
-                  <h2 className='text-xl font-semibold transition-colors group-hover:text-neutral-600'>
-                    {coffee.name}
-                  </h2>
-                  <p className='text-sm text-neutral-600'>{coffee.roaster}</p>
-                  {coffee.country && (
-                    <p className='text-sm text-neutral-500'>
-                      {coffee.country.name}
+    <Container className='pt-10 pb-24 sm:pt-14'>
+      <PageHeader eyebrow='Coffee' title={title} description={INTRO} />
+      <div className='mt-10 space-y-10'>
+        {coffees.length > 0 ? (
+          <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            {coffees.map((coffee) => {
+              const origin = [coffee.country?.name, coffee.region]
+                .filter(Boolean)
+                .join(' · ');
+
+              return (
+                <Link
+                  key={coffee.sys.id}
+                  href={`/coffee/${coffee.slug}`}
+                  className='group border-rule bg-surface hover:border-rule-strong flex flex-col rounded-2xl border p-5 transition-colors sm:p-6'
+                >
+                  <div className='flex items-start justify-between gap-4'>
+                    <div className='min-w-0'>
+                      <h2 className='text-h3 text-ink font-semibold break-words'>
+                        {coffee.name}
+                      </h2>
+                      <p className='text-ink-soft mt-1 text-sm'>
+                        {coffee.roaster}
+                      </p>
+                    </div>
+                    <ArrowUpRight
+                      className='text-ink-muted group-hover:text-ink mt-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                      aria-hidden='true'
+                    />
+                  </div>
+
+                  {origin && (
+                    <p className='text-meta text-ink-muted mt-4 font-mono uppercase'>
+                      {origin}
                     </p>
                   )}
-                  {coffee.region && (
-                    <p className='text-xs text-neutral-500'>{coffee.region}</p>
-                  )}
+
                   {coffee.tastingNotes && coffee.tastingNotes.length > 0 && (
-                    <div className='flex flex-wrap gap-1 pt-2'>
-                      {coffee.tastingNotes.slice(0, 3).map((note, index) => (
-                        <span
-                          key={index}
-                          className='inline-block rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-700'
-                        >
-                          {note}
-                        </span>
+                    <div className='mt-4 flex flex-wrap gap-1.5'>
+                      {coffee.tastingNotes.slice(0, 3).map((note) => (
+                        <Tag key={note}>{note}</Tag>
                       ))}
                     </div>
                   )}
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
+        ) : (
+          <StatePanel
+            title='No coffees yet'
+            description='The collection will grow as new bags are brewed.'
+          />
+        )}
 
-          {coffees.length === 0 && (
-            <p className='py-12 text-center text-neutral-500'>
-              No coffees found in the collection yet.
-            </p>
-          )}
-
-          {/* Pagination Controls */}
-          {totalPages > 1 && (
-            <div className={layout.pagination}>
-              {currentPage > 1 && (
-                <Link
-                  href={
-                    currentPage === 2
-                      ? basePath
-                      : `${basePath}/page/${currentPage - 1}`
-                  }
-                  className={layout.pageButton}
-                >
-                  Previous
-                </Link>
-              )}
-              <span className={layout.pageLabel}>
-                Page {currentPage} of {totalPages}
-              </span>
-              {currentPage < totalPages && (
-                <Link
-                  href={`${basePath}/page/${currentPage + 1}`}
-                  className={layout.pageButton}
-                >
-                  Next
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageHref={pageHref}
+        />
       </div>
-    </section>
+    </Container>
   );
 }
 
-/** Loading state with the grid's geometry; the intro is real text (it's static). */
+/** Loading state with the grid's geometry; the intro is real text. */
 export function CoffeeGridSkeleton({ count = 15 }: { count?: number }) {
   return (
-    <section
-      className={layout.section}
+    <Container
+      className='pt-10 pb-24 sm:pt-14'
       aria-busy='true'
       aria-label='Loading coffees'
     >
-      <div className={layout.inner}>
-        <div className={layout.header}>
-          <Skeleton className='h-10 w-72 sm:h-12 sm:w-96' />
-          <p className={layout.intro}>{INTRO}</p>
-        </div>
-        <div className='space-y-12'>
-          <div className={layout.grid}>
-            {Array.from({ length: count }).map((_, i) => (
-              <div key={i} className={layout.card}>
-                <div className='space-y-2'>
-                  {/* text-xl 28px, text-sm 20px, text-sm 20px, text-xs 16px, tags 24px + pt-2 */}
-                  <Skeleton className='h-7 w-3/4' />
-                  <Skeleton className='h-5 w-1/2' />
-                  <Skeleton className='h-5 w-1/3' />
-                  <Skeleton className='h-4 w-1/4' />
-                  <div className='flex flex-wrap gap-1 pt-2'>
-                    <Skeleton className='h-6 w-16' />
-                    <Skeleton className='h-6 w-20' />
-                    <Skeleton className='h-6 w-14' />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className={layout.pagination}>
-            <Skeleton className='h-9 w-32' />
-          </div>
+      <div className='max-w-4xl'>
+        <Skeleton className='h-3.5 w-16' />
+        <Skeleton className='mt-4 h-10 w-64 sm:h-12 sm:w-80' />
+        <div className='mt-5 max-w-2xl space-y-2'>
+          <Skeleton className='h-5 w-full' />
+          <Skeleton className='h-5 w-4/5' />
         </div>
       </div>
-    </section>
+      <div className='mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+        {Array.from({ length: count }).map((_, i) => (
+          <div
+            key={i}
+            className='border-rule bg-surface rounded-2xl border p-5 sm:p-6'
+          >
+            <Skeleton className='h-6 w-3/4' />
+            <Skeleton className='mt-2 h-4 w-1/2' />
+            <Skeleton className='mt-5 h-3.5 w-1/3' />
+            <div className='mt-4 flex gap-1.5'>
+              <Skeleton className='h-6 w-16 rounded-full' />
+              <Skeleton className='h-6 w-20 rounded-full' />
+              <Skeleton className='h-6 w-14 rounded-full' />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className='flex justify-center pt-10'>
+        <Skeleton className='h-9 w-36' />
+      </div>
+    </Container>
   );
 }

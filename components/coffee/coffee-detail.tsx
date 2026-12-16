@@ -1,11 +1,17 @@
+import type { ReactNode } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import Markdown from 'react-markdown';
 import { CoffeeProps } from '@/lib/contentful/api/props/coffee';
 import { CountryProps } from '@/lib/contentful/api/props/country';
 import MapClient from '@/components/map.client';
-import { pathAnchor, compactSvgPath } from '@/lib/map/projection';
-import Link from 'next/link';
+import { compactSvgPath } from '@/lib/map/projection';
 import { ContentfulImage } from '@/components/ui/contentful-image';
-import Markdown from 'react-markdown';
 import { optimizeWithPreset } from '@/lib/contentful/image-utils';
+import { BackLink } from '@/components/site/back-link';
+import { Container } from '@/components/site/container';
+import { Prose } from '@/components/site/prose';
+import { Tag } from '@/components/site/tag';
+import { cn } from '@/lib/utils';
 
 interface CoffeeDetailProps {
   coffee: CoffeeProps;
@@ -20,266 +26,192 @@ export default function CoffeeDetail({
   const highlighted = originCountry?.data?.path
     ? [{ id: originCountry.id, path: compactSvgPath(originCountry.data.path) }]
     : [];
-  const anchor = originCountry?.data?.path
-    ? pathAnchor(originCountry.data.path)
-    : null;
 
-  return (
-    <div className='mx-auto w-full max-w-7xl'>
-      <div className='space-y-12 px-4 py-16 md:px-6'>
-        {/* Back link */}
-        <Link
-          href='/coffee'
-          className='mb-8 inline-flex items-center text-sm text-neutral-600 hover:text-neutral-900'
-        >
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            className='mr-1 h-4 w-4'
-            fill='none'
-            viewBox='0 0 24 24'
-            stroke='currentColor'
-          >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              strokeWidth={2}
-              d='M15 19l-7-7 7-7'
-            />
-          </svg>
-          Back to Coffee Collection
-        </Link>
+  const detailRows: { label: string; value: string }[] = [];
+  if (coffee.farmer) detailRows.push({ label: 'Farmer', value: coffee.farmer });
+  if (coffee.farm) detailRows.push({ label: 'Farm', value: coffee.farm });
+  if (coffee.process)
+    detailRows.push({ label: 'Process', value: coffee.process });
+  if (coffee.variety)
+    detailRows.push({ label: 'Variety', value: coffee.variety });
+  if (coffee.scaScore != null)
+    detailRows.push({ label: 'SCA score', value: `${coffee.scaScore}/100` });
+  if (coffee.decaffeinated !== null && coffee.decaffeinated !== undefined) {
+    detailRows.push({
+      label: 'Caffeine',
+      value: coffee.decaffeinated ? 'Decaffeinated' : 'Caffeinated',
+    });
+  }
 
-        {/* Header */}
-        <div className='mb-8'>
-          <h1 className='mb-2 text-4xl font-bold'>{coffee.name}</h1>
-          <div className='flex items-center gap-2'>
-            <p className='text-xl text-neutral-600'>{coffee.roaster}</p>
-            {coffee.url && (
-              <a
-                href={coffee.url}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='text-neutral-500 transition-colors hover:text-neutral-900'
-                aria-label={`Visit ${coffee.roaster} website`}
+  const hasMainContent = Boolean(originCountry || coffee.brewingRecipe);
+
+  const sidebar: ReactNode = (
+    <>
+      {coffee.photo?.url && (
+        <div className='border-rule bg-surface-2 overflow-hidden rounded-2xl border'>
+          <ContentfulImage
+            src={optimizeWithPreset(coffee.photo.url, 'gridThumbnail')}
+            alt={coffee.photo.title || coffee.name}
+            width={0}
+            height={0}
+            sizes='(max-width: 1024px) 100vw, 352px'
+            style={{ width: '100%', height: 'auto' }}
+            className='aspect-[4/3] w-full object-cover'
+          />
+        </div>
+      )}
+
+      {detailRows.length > 0 && (
+        <div className='border-rule bg-surface rounded-2xl border p-5 sm:p-6'>
+          <h2 className='text-h3 text-ink font-semibold'>Details</h2>
+          <dl className='mt-4 space-y-3 text-sm'>
+            {detailRows.map((row, index) => (
+              <div
+                key={row.label}
+                className={cn(
+                  'flex items-start justify-between gap-4',
+                  index < detailRows.length - 1 && 'border-rule border-b pb-3'
+                )}
               >
-                <svg
-                  xmlns='http://www.w3.org/2000/svg'
-                  className='h-5 w-5'
-                  fill='none'
-                  viewBox='0 0 24 24'
-                  stroke='currentColor'
-                >
-                  <path
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={2}
-                    d='M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14'
-                  />
-                </svg>
-              </a>
-            )}
+                <dt className='text-ink-muted'>{row.label}</dt>
+                <dd className='text-ink text-right font-medium'>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {coffee.tastingNotes && coffee.tastingNotes.length > 0 && (
+        <div className='border-rule bg-surface rounded-2xl border p-5 sm:p-6'>
+          <h2 className='text-h3 text-ink font-semibold'>Tasting notes</h2>
+          <div className='mt-4 flex flex-wrap gap-2'>
+            {coffee.tastingNotes.map((note) => (
+              <Tag key={note}>{note}</Tag>
+            ))}
           </div>
         </div>
+      )}
+    </>
+  );
 
-        {/* Map Section */}
-        {originCountry && (
-          <div className='mb-12'>
-            <h2 className='mb-4 text-2xl font-semibold'>Origin</h2>
-            {highlighted.length > 0 ? (
-              <div className='relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm'>
-                <div className='p-4'>
-                  <MapClient
-                    lat={0}
-                    lon={0}
-                    highlighted={highlighted}
-                    showLocation={false}
-                    className='h-auto w-full'
-                    labelLine={
-                      anchor
-                        ? {
-                            from: anchor,
-                            to: { x: 100, y: 100 }, // Position for white label area
-                            label: originCountry?.name || '',
-                          }
-                        : null
-                    }
-                  />
-                </div>
+  return (
+    <Container className='pt-8 pb-24 sm:pt-10'>
+      <BackLink href='/coffee'>Coffee collection</BackLink>
 
-                {/* Country label overlay */}
-                <div className='absolute top-8 left-8 rounded-lg border border-neutral-200 bg-white/95 px-4 py-2 shadow-md backdrop-blur-sm'>
-                  <p className='text-lg font-semibold text-neutral-900'>
-                    {originCountry.name}
-                  </p>
-                  {coffee.region && (
-                    <p className='text-sm text-neutral-600'>{coffee.region}</p>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className='rounded-lg border border-neutral-200 bg-neutral-50 p-6'>
-                <p className='text-lg font-semibold text-neutral-900'>
-                  {originCountry.name}
-                </p>
-                {coffee.region && (
-                  <p className='mt-1 text-sm text-neutral-600'>
-                    {coffee.region}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+      <header className='mt-6'>
+        <h1 className='text-h1 text-ink font-semibold text-balance break-words'>
+          {coffee.name}
+        </h1>
+        <div className='text-lead text-ink-soft mt-3 flex flex-wrap items-center gap-2'>
+          <p>{coffee.roaster}</p>
+          {coffee.url && (
+            <a
+              href={coffee.url}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-9 items-center justify-center rounded-full transition-colors'
+              aria-label={`Visit ${coffee.roaster} website`}
+            >
+              <ArrowUpRight className='size-4' aria-hidden='true' />
+              <span className='sr-only'>(opens in new tab)</span>
+            </a>
+          )}
+        </div>
+      </header>
+
+      <div
+        className={cn(
+          'mt-10 grid gap-8 lg:items-start',
+          hasMainContent && 'lg:grid-cols-[minmax(0,1fr)_22rem]'
         )}
-
-        {/* Details Grid */}
-        <div className='mb-12 grid grid-cols-1 gap-8 md:grid-cols-2'>
-          {/* Coffee Details */}
-          <div className='space-y-6'>
-            <div>
-              <h3 className='mb-2 text-lg font-semibold'>Details</h3>
-              <dl className='space-y-2'>
-                {coffee.farmer && (
-                  <div>
-                    <dt className='inline text-sm text-neutral-500'>Farmer:</dt>{' '}
-                    <dd className='inline text-sm'>{coffee.farmer}</dd>
-                  </div>
-                )}
-                {coffee.farm && (
-                  <div>
-                    <dt className='inline text-sm text-neutral-500'>Farm:</dt>{' '}
-                    <dd className='inline text-sm'>{coffee.farm}</dd>
-                  </div>
-                )}
-                {coffee.process && (
-                  <div>
-                    <dt className='inline text-sm text-neutral-500'>
-                      Process:
-                    </dt>{' '}
-                    <dd className='inline text-sm'>{coffee.process}</dd>
-                  </div>
-                )}
-                {coffee.variety && (
-                  <div>
-                    <dt className='inline text-sm text-neutral-500'>
-                      Variety:
-                    </dt>{' '}
-                    <dd className='inline text-sm'>{coffee.variety}</dd>
-                  </div>
-                )}
-                {coffee.scaScore && (
-                  <div>
-                    <dt className='inline text-sm text-neutral-500'>
-                      SCA Score:
-                    </dt>{' '}
-                    <dd className='inline text-sm font-semibold'>
-                      {coffee.scaScore}/100
-                    </dd>
-                  </div>
-                )}
-                {coffee.decaffeinated !== null &&
-                  coffee.decaffeinated !== undefined && (
-                    <div>
-                      <dt className='inline text-sm text-neutral-500'>
-                        Caffeine:
-                      </dt>{' '}
-                      <dd className='inline text-sm'>
-                        {coffee.decaffeinated ? 'Decaffeinated' : 'Caffeinated'}
-                      </dd>
+      >
+        {hasMainContent && (
+          <div className='min-w-0 space-y-10'>
+            {originCountry && (
+              <section aria-labelledby='origin-heading'>
+                <h2
+                  id='origin-heading'
+                  className='text-h2 text-ink font-semibold'
+                >
+                  Origin
+                </h2>
+                <div className='border-rule bg-surface mt-4 overflow-hidden rounded-2xl border'>
+                  {highlighted.length > 0 ? (
+                    <>
+                      <div className='p-3 sm:p-4'>
+                        <MapClient
+                          lat={0}
+                          lon={0}
+                          highlighted={highlighted}
+                          showLocation={false}
+                          className='h-auto w-full'
+                        />
+                      </div>
+                      <div className='border-rule border-t px-5 py-4'>
+                        <p className='text-meta text-ink-muted font-mono uppercase'>
+                          Origin country
+                        </p>
+                        <p className='text-ink mt-1 text-lg font-medium'>
+                          {originCountry.name}
+                        </p>
+                        {coffee.region && (
+                          <p className='text-ink-soft text-sm'>
+                            {coffee.region}
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className='p-6'>
+                      <p className='text-ink text-lg font-medium'>
+                        {originCountry.name}
+                      </p>
+                      {coffee.region && (
+                        <p className='text-ink-soft mt-1 text-sm'>
+                          {coffee.region}
+                        </p>
+                      )}
                     </div>
                   )}
-              </dl>
-            </div>
-
-            {coffee.tastingNotes && coffee.tastingNotes.length > 0 && (
-              <div>
-                <h3 className='mb-2 text-lg font-semibold'>Tasting Notes</h3>
-                <div className='flex flex-wrap gap-2'>
-                  {coffee.tastingNotes.map((note, index) => (
-                    <span
-                      key={index}
-                      className='inline-block rounded-full bg-neutral-100 px-3 py-1 text-sm text-neutral-700'
-                    >
-                      {note}
-                    </span>
-                  ))}
                 </div>
-              </div>
-            )}
-          </div>
-
-          {/* Photo & Brewing Recipe & Notes */}
-          <div className='space-y-6'>
-            {coffee.photo?.url && (
-              <div className='overflow-hidden rounded-xl border border-neutral-200 shadow-sm'>
-                <ContentfulImage
-                  src={optimizeWithPreset(coffee.photo.url, 'gridThumbnail')}
-                  alt={coffee.photo.title || coffee.name}
-                  width={350}
-                  height={263}
-                  className='h-auto w-full object-cover'
-                />
-              </div>
+              </section>
             )}
 
-            {coffee.brewingRecipe ? (
-              <div>
-                <h3 className='mb-2 text-lg font-semibold'>Brewing Recipe</h3>
-                <div className='rounded-lg border border-neutral-200 bg-neutral-50 p-4'>
-                  <div className='prose prose-sm prose-neutral prose-p:my-2 prose-p:leading-relaxed prose-ul:my-2 prose-ol:my-2 prose-li:my-1 max-w-none'>
+            {coffee.brewingRecipe && (
+              <section aria-labelledby='recipe-heading'>
+                <h2
+                  id='recipe-heading'
+                  className='text-h2 text-ink font-semibold'
+                >
+                  Brewing recipe
+                </h2>
+                <div className='border-rule bg-surface mt-4 rounded-2xl border p-5 sm:p-6'>
+                  <Prose size='sm' className='max-w-none'>
                     <Markdown
                       components={{
-                        p: ({ children }) => (
-                          <p className='my-2 leading-relaxed'>{children}</p>
-                        ),
-                        ul: ({ children }) => (
-                          <ul className='my-2 list-disc pl-5'>{children}</ul>
-                        ),
-                        ol: ({ children }) => (
-                          <ol className='my-2 list-decimal pl-5'>{children}</ol>
-                        ),
-                        li: ({ children }) => (
-                          <li className='my-1'>{children}</li>
-                        ),
-                        strong: ({ children }) => (
-                          <strong className='font-semibold'>{children}</strong>
-                        ),
-                        em: ({ children }) => (
-                          <em className='italic'>{children}</em>
-                        ),
-                        h1: ({ children }) => (
-                          <h1 className='mt-4 mb-2 text-lg font-bold'>
-                            {children}
-                          </h1>
-                        ),
-                        h2: ({ children }) => (
-                          <h2 className='mt-3 mb-2 text-base font-bold'>
-                            {children}
-                          </h2>
-                        ),
-                        h3: ({ children }) => (
-                          <h3 className='mt-2 mb-1 text-sm font-bold'>
-                            {children}
-                          </h3>
-                        ),
+                        h1: ({ children }) => <h3>{children}</h3>,
+                        h2: ({ children }) => <h4>{children}</h4>,
+                        h3: ({ children }) => <h5>{children}</h5>,
                       }}
                     >
                       {coffee.brewingRecipe}
                     </Markdown>
-                  </div>
+                  </Prose>
                 </div>
-              </div>
-            ) : (
-              <div className='rounded-lg border-2 border-dashed border-neutral-200 p-6 text-center text-neutral-400'>
-                <p className='text-sm'>Brewing recipe coming soon</p>
-              </div>
+              </section>
             )}
-
-            <div className='rounded-lg border-2 border-dashed border-neutral-200 p-6 text-center text-neutral-400'>
-              <p className='text-sm'>Personal notes coming soon</p>
-            </div>
           </div>
-        </div>
+        )}
+
+        <aside
+          className={cn(
+            'space-y-6',
+            !hasMainContent && 'grid gap-6 space-y-0 md:grid-cols-2'
+          )}
+        >
+          {sidebar}
+        </aside>
       </div>
-    </div>
+    </Container>
   );
 }

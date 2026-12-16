@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { SearchBox } from '@/components/navigation/search-box';
+import { DesktopNav } from '@/components/navigation/desktop-nav';
 import { MobileMenu } from '@/components/navigation/mobile-menu';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export interface NavLink {
   href: string;
@@ -15,38 +17,34 @@ export const NAV_LINKS: NavLink[] = [
 ];
 
 /**
- * Site header. A server component: only the search box and the mobile menu
- * are client islands, so the header contributes almost nothing to the
- * client bundle of every public page.
+ * Site header. A server component: only the nav links, search box, theme
+ * toggle and mobile menu are tiny client islands, so the header contributes
+ * almost nothing to the client bundle of every public page.
  */
 export default function Navigation() {
   return (
-    <header className='bg-white'>
+    <header className='border-rule/80 bg-paper/85 sticky top-0 z-40 border-b backdrop-blur-xl'>
       <nav
-        className='mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8'
+        className='mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8'
         aria-label='Global'
       >
-        <div className='flex lg:flex-1'>
-          <Link href='/' className='-m-1.5 p-1.5'>
+        <div className='flex flex-1 items-center'>
+          <Link
+            href='/'
+            className='text-ink text-sm font-semibold tracking-tight transition-opacity hover:opacity-70'
+          >
             cr0ss.org
           </Link>
         </div>
-        <div className='flex lg:hidden'>
-          <MobileMenu links={NAV_LINKS} />
-        </div>
-        <div className='hidden items-center lg:flex lg:gap-x-12'>
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className='text-sm leading-6 font-semibold text-gray-900'
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-        <div className='hidden lg:flex lg:flex-1 lg:justify-end'>
-          <SearchBox variant='collapsible' inputId='search-input-desktop' />
+        <DesktopNav links={NAV_LINKS} />
+        <div className='flex flex-1 items-center justify-end gap-1 sm:gap-2'>
+          <div className='hidden lg:flex'>
+            <SearchBox variant='collapsible' inputId='search-input-desktop' />
+          </div>
+          <ThemeToggle />
+          <div className='flex lg:hidden'>
+            <MobileMenu links={NAV_LINKS} />
+          </div>
         </div>
       </nav>
     </header>

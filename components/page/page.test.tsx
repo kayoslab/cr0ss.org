@@ -55,8 +55,8 @@ describe('Page', () => {
     );
 
     expect(queryByRole('img')).not.toBeInTheDocument();
-    expect(
-      container.querySelector('.prose')?.parentElement?.parentElement
-    ).toHaveClass('md:col-span-2');
+    expect(container.querySelector('.prose')?.parentElement).toHaveClass(
+      'md:col-span-2'
+    );
   });
 });

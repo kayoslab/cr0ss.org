@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CurrentYear } from '@/components/current-year';
+import { Container } from '@/components/site/container';
 import {
   GitHubIcon,
   InstagramIcon,
@@ -22,22 +23,22 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className='mt-auto border-t border-gray-200 bg-white'>
-      <div className='mx-auto flex max-w-7xl items-center justify-between px-6 py-8 lg:px-8'>
-        <p className='text-sm text-gray-500'>
+    <footer className='border-rule mt-auto border-t'>
+      <Container className='flex flex-col gap-5 py-10 sm:flex-row sm:items-center sm:justify-between'>
+        <p className='text-ink-muted text-sm'>
           © <CurrentYear /> Simon Krüger
-          <span aria-hidden='true' className='mx-2 text-gray-300'>
+          <span aria-hidden='true' className='text-rule-strong mx-2'>
             ·
           </span>
           {/* Impressum must stay reachable from every page. */}
           <Link
             href='/page/imprint'
-            className='transition-colors hover:text-gray-900'
+            className='decoration-ink-muted/40 hover:text-ink hover:decoration-ink underline underline-offset-4 transition-colors'
           >
             Imprint
           </Link>
         </p>
-        <ul className='flex items-center gap-5'>
+        <ul className='flex items-center gap-1'>
           {socialLinks.map(({ label, href, Icon }) => (
             <li key={label}>
               <a
@@ -46,14 +47,15 @@ export default function Footer() {
                 title={label}
                 rel='me noopener'
                 target='_blank'
-                className='block text-gray-400 transition-colors hover:text-gray-900'
+                className='text-ink-muted hover:bg-surface hover:text-ink inline-flex size-10 items-center justify-center rounded-full transition-colors'
               >
-                <Icon className='h-5 w-5' />
+                <Icon className='size-5' aria-hidden='true' />
+                <span className='sr-only'>(opens in new tab)</span>
               </a>
             </li>
           ))}
         </ul>
-      </div>
+      </Container>
     </footer>
   );
 }

@@ -48,13 +48,7 @@ async function FirstPage({ params }: Props) {
 // slug streams into the skeleton. Further pages live at ./page/[page].
 export default function BlogCategoriesContent(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-          <BlogGridSkeleton count={POSTS_PER_PAGE} />
-        </main>
-      }
-    >
+    <Suspense fallback={<BlogGridSkeleton count={POSTS_PER_PAGE} />}>
       <FirstPage {...props} />
     </Suspense>
   );

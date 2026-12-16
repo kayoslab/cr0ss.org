@@ -17,14 +17,12 @@ export async function CoffeeList({ page }: { page: number }) {
   if (page > totalPages) notFound();
 
   return (
-    <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-      <CoffeeGrid
-        coffees={collection.items as unknown as CoffeeProps[]}
-        currentPage={page}
-        totalPages={totalPages}
-        basePath='/coffee'
-        title='Coffee Collection'
-      />
-    </main>
+    <CoffeeGrid
+      coffees={collection.items as unknown as CoffeeProps[]}
+      currentPage={page}
+      totalPages={totalPages}
+      basePath='/coffee'
+      title='Coffee Collection'
+    />
   );
 }

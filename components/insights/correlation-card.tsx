@@ -30,25 +30,28 @@ export function CorrelationCard({
 
   // Color coding based on correlation strength (effect size)
   const strengthColors = {
-    'very strong': 'bg-purple-500/10 text-purple-700 border-purple-500/20',
-    strong: 'bg-blue-500/10 text-blue-700 border-blue-500/20',
-    moderate: 'bg-cyan-500/10 text-cyan-700 border-cyan-500/20',
-    weak: 'bg-gray-500/10 text-gray-700 border-gray-500/20',
-    'very weak': 'bg-gray-400/10 text-gray-600 border-gray-400/20',
-    none: 'bg-gray-300/10 text-gray-500 border-gray-300/20',
+    'very strong':
+      'border-purple-500/20 bg-purple-500/10 text-purple-700 dark:border-purple-400/30 dark:bg-purple-400/15 dark:text-purple-300',
+    strong:
+      'border-blue-500/20 bg-blue-500/10 text-blue-700 dark:border-blue-400/30 dark:bg-blue-400/15 dark:text-blue-300',
+    moderate:
+      'border-cyan-500/20 bg-cyan-500/10 text-cyan-700 dark:border-cyan-400/30 dark:bg-cyan-400/15 dark:text-cyan-300',
+    weak: 'border-border bg-muted text-muted-foreground',
+    'very weak': 'border-border bg-muted/60 text-muted-foreground',
+    none: 'border-border bg-muted/40 text-muted-foreground/80',
   };
 
   // Confidence colors for tooltip/secondary display
   const confidenceColors = {
-    strong: 'text-green-600',
-    moderate: 'text-blue-600',
-    exploratory: 'text-yellow-600',
-    none: 'text-gray-600',
+    strong: 'text-green-600 dark:text-green-400',
+    moderate: 'text-blue-600 dark:text-blue-400',
+    exploratory: 'text-yellow-600 dark:text-yellow-400',
+    none: 'text-muted-foreground',
   };
 
   return (
     <Card
-      className={`cursor-pointer transition-all hover:shadow-md ${onClick ? 'hover:border-primary' : ''}`}
+      className={`cursor-pointer transition-all ${onClick ? 'hover:border-primary' : ''}`}
       onClick={onClick}
     >
       <CardHeader className='pb-3'>
@@ -57,9 +60,9 @@ export function CorrelationCard({
             <div className='flex items-center gap-2 text-lg'>
               <span className='font-semibold'>{metricA.label}</span>
               {isPositive ? (
-                <TrendingUp className='h-5 w-5 text-green-600' />
+                <TrendingUp className='h-5 w-5 text-green-600 dark:text-green-400' />
               ) : (
-                <TrendingDown className='h-5 w-5 text-red-600' />
+                <TrendingDown className='h-5 w-5 text-red-600 dark:text-red-400' />
               )}
               <ArrowRight className='text-muted-foreground h-4 w-4' />
               <span className='font-semibold'>{metricB.label}</span>

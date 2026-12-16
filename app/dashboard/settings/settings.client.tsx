@@ -83,7 +83,7 @@ export default function SettingsClient({ coffees }: { coffees: CoffeeRow[] }) {
 
   return (
     <div className='w-full space-y-8 px-4 py-8'>
-      <h1 className='text-xl font-semibold text-neutral-900'>
+      <h1 className='text-foreground text-xl font-semibold'>
         Dashboard Settings
       </h1>
 
@@ -144,7 +144,7 @@ export default function SettingsClient({ coffees }: { coffees: CoffeeRow[] }) {
         onMessage={setMsg}
       />
 
-      {msg && <div className='text-sm text-neutral-600'>{msg}</div>}
+      {msg && <div className='text-muted-foreground text-sm'>{msg}</div>}
     </div>
   );
 }

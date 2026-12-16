@@ -108,7 +108,7 @@ export default async function DashboardPage() {
 
       {/* Goals Progress - Side by Side */}
       <div className='grid gap-6 md:grid-cols-2'>
-        <div className='rounded-xl border border-neutral-200/60 bg-white p-6 shadow-sm'>
+        <div className='border-border bg-card rounded-2xl border p-6'>
           <h3 className='mb-4 text-lg font-semibold'>Daily Goals</h3>
           {dailyGoalsList.length > 0 ? (
             <div className='space-y-4'>
@@ -123,11 +123,11 @@ export default async function DashboardPage() {
               ))}
             </div>
           ) : (
-            <p className='text-sm text-neutral-500'>No daily goals set</p>
+            <p className='text-muted-foreground text-sm'>No daily goals set</p>
           )}
         </div>
 
-        <div className='rounded-xl border border-neutral-200/60 bg-white p-6 shadow-sm'>
+        <div className='border-border bg-card rounded-2xl border p-6'>
           <h3 className='mb-4 text-lg font-semibold'>Monthly Goals</h3>
           {monthlyGoalsList.length > 0 ? (
             <div className='space-y-4'>
@@ -142,7 +142,9 @@ export default async function DashboardPage() {
               ))}
             </div>
           ) : (
-            <p className='text-sm text-neutral-500'>No monthly goals set</p>
+            <p className='text-muted-foreground text-sm'>
+              No monthly goals set
+            </p>
           )}
         </div>
       </div>
@@ -159,9 +161,9 @@ export default async function DashboardPage() {
           <Link
             key={href}
             href={href}
-            className='flex flex-col items-center gap-2 rounded-xl border border-neutral-200/60 bg-white p-6 shadow-sm transition-colors hover:bg-neutral-50'
+            className='border-border bg-card hover:bg-muted/50 flex flex-col items-center gap-2 rounded-2xl border p-6 transition-colors'
           >
-            <Icon className='h-8 w-8 text-neutral-600' />
+            <Icon className='text-muted-foreground h-8 w-8' />
             <span className='font-medium'>{label}</span>
           </Link>
         ))}

@@ -101,10 +101,10 @@ export function DaySection({
           type='submit'
           form='form-day'
           {...blurOnMouseDown}
-          className='flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500 disabled:opacity-50'
+          className='flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500 disabled:opacity-50'
           disabled={!secretOK || savingDay}
         >
-          {savingDay && <Spinner className='text-black/80' />}
+          {savingDay && <Spinner className='text-foreground/70' />}
           {savingDay ? 'Saving…' : 'Save Day'}
         </button>
       }
@@ -131,8 +131,8 @@ export function DaySection({
                   (e.currentTarget as HTMLInputElement).blur();
               }}
               className={cls(
-                'flex-1 rounded-md border border-neutral-300',
-                'bg-white px-3 py-2'
+                'border-input flex-1 rounded-md border',
+                'bg-card px-3 py-2'
               )}
               disabled={loadingDay}
             />
@@ -143,9 +143,13 @@ export function DaySection({
                 fetchDayData(todayStr);
               }}
               disabled={loadingDay}
-              className='rounded-md border border-neutral-300 px-3 py-2 text-sm whitespace-nowrap hover:bg-neutral-50 disabled:opacity-50'
+              className='border-input hover:bg-muted/50 rounded-md border px-3 py-2 text-sm whitespace-nowrap disabled:opacity-50'
             >
-              {loadingDay ? <Spinner className='text-black/80' /> : 'Today'}
+              {loadingDay ? (
+                <Spinner className='text-foreground/70' />
+              ) : (
+                'Today'
+              )}
             </button>
           </div>
         </div>

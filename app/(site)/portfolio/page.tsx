@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { getAllProjects } from '@/lib/contentful/api/portfolio';
+import { Container } from '@/components/site/container';
+import { PageHeader } from '@/components/site/page-header';
+import { SectionHeader } from '@/components/site/section-header';
+import { StatePanel } from '@/components/site/state-panel';
 
 export const metadata: Metadata = {
   title: 'Portfolio',
@@ -19,45 +23,52 @@ export default async function PortfolioPage() {
   const { items } = await getAllProjects();
 
   return (
-    <main className='flex flex-col items-center bg-white pb-12'>
-      <div className='w-full max-w-4xl px-6 pt-10 lg:px-8'>
-        <section>
-          <h1 className='text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl'>
-            Who am I?
-          </h1>
-          <div className='mt-6 space-y-4 text-lg leading-relaxed text-gray-600'>
-            {INTRO_PARAGRAPHS.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
+    <Container className='pt-10 pb-24 sm:pt-14'>
+      <PageHeader eyebrow='Portfolio' title='Who am I?' />
+      <div className='text-lead text-ink-soft mt-6 max-w-[44rem] space-y-5 text-pretty'>
+        {INTRO_PARAGRAPHS.map((paragraph, i) => (
+          <p key={i}>{paragraph}</p>
+        ))}
+      </div>
+
+      <section aria-labelledby='projects-heading' className='mt-16'>
+        <SectionHeader
+          id='projects-heading'
+          eyebrow='Selected work'
+          title="Things I've been building"
+        />
+
+        {items.length > 0 ? (
+          <div className='mt-8 grid gap-4 sm:grid-cols-2'>
+            {items.map((project) => (
+              <Link
+                key={project.slug}
+                href={`/portfolio/${project.slug}`}
+                className='group border-rule bg-surface hover:border-rule-strong flex flex-col rounded-2xl border p-6 transition-colors'
+              >
+                <div className='flex items-start justify-between gap-4'>
+                  <h3 className='text-h3 text-ink font-semibold break-words'>
+                    {project.title}
+                  </h3>
+                  <ArrowUpRight
+                    className='text-ink-muted group-hover:text-ink mt-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                    aria-hidden='true'
+                  />
+                </div>
+                <p className='text-ink-soft mt-2 text-sm leading-relaxed text-pretty'>
+                  {project.summary}
+                </p>
+              </Link>
             ))}
           </div>
-        </section>
-
-        <h2 className='mt-12 text-2xl font-bold tracking-tight text-gray-900'>
-          Things I&apos;ve been building
-        </h2>
-
-        <div className='mt-6 grid gap-6'>
-          {items.map((project) => (
-            <Link
-              key={project.slug}
-              href={`/portfolio/${project.slug}`}
-              className='group block rounded-xl border border-gray-200 p-6 transition-colors hover:border-gray-400 hover:bg-gray-50'
-            >
-              <div className='flex items-center justify-between'>
-                <h3 className='text-xl font-semibold text-gray-900'>
-                  {project.title}
-                </h3>
-                <ArrowUpRight className='h-5 w-5 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gray-600' />
-              </div>
-              <p className='mt-2 text-gray-600'>{project.summary}</p>
-            </Link>
-          ))}
-
-          {items.length === 0 && (
-            <p className='text-gray-500'>No projects yet — check back soon.</p>
-          )}
-        </div>
-      </div>
-    </main>
+        ) : (
+          <StatePanel
+            className='mt-8'
+            title='No projects yet'
+            description='New projects will appear here when they are published.'
+          />
+        )}
+      </section>
+    </Container>
   );
 }

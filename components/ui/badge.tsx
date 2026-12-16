@@ -32,19 +32,20 @@ export function Badge({
 }: BadgeProps) {
   const baseStyles = [
     'inline-flex items-center justify-center',
-    'font-medium rounded-full',
+    'rounded-full font-medium',
     'transition-colors duration-200',
   ];
 
   const variantStyles = {
-    default: 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-    primary: 'bg-blue-100 text-blue-700 hover:bg-blue-200',
-    secondary: 'bg-gray-600 text-white hover:bg-gray-700',
-    success: 'bg-green-100 text-green-700 hover:bg-green-200',
-    warning: 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200',
-    danger: 'bg-red-100 text-red-700 hover:bg-red-200',
-    outline:
-      'border border-gray-300 text-gray-700 bg-transparent hover:bg-gray-50',
+    default: 'bg-muted text-muted-foreground',
+    primary: 'bg-primary/10 text-primary',
+    secondary: 'bg-secondary text-secondary-foreground',
+    success:
+      'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+    warning:
+      'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+    danger: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
+    outline: 'border border-border bg-transparent text-foreground',
   };
 
   const sizeStyles = {

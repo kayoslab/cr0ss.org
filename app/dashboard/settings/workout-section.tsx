@@ -174,10 +174,10 @@ export function WorkoutSection({
           type='submit'
           form='form-workout'
           {...blurOnMouseDown}
-          className='flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500 disabled:opacity-50'
+          className='flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500 disabled:opacity-50'
           disabled={!secretOK || savingWorkout}
         >
-          {savingWorkout && <Spinner className='text-black/80' />}
+          {savingWorkout && <Spinner className='text-foreground/70' />}
           {savingWorkout ? 'Saving…' : 'Save Workout'}
         </button>
       }
@@ -442,7 +442,7 @@ export function WorkoutSection({
                 type='checkbox'
                 checked={indoor}
                 onChange={(e) => setIndoor(e.target.checked)}
-                className='rounded border-neutral-300'
+                className='border-input rounded'
               />
               <Label>Indoor</Label>
             </div>
@@ -499,7 +499,7 @@ export function WorkoutSection({
                 type='checkbox'
                 checked={indoor}
                 onChange={(e) => setIndoor(e.target.checked)}
-                className='rounded border-neutral-300'
+                className='border-input rounded'
               />
               <Label>Indoor</Label>
             </div>
@@ -518,8 +518,8 @@ export function WorkoutSection({
                   (e.currentTarget as HTMLTextAreaElement).blur();
               }}
               className={cls(
-                'w-full rounded-md border border-neutral-300',
-                'min-h-[80px] bg-white px-3 py-2 font-mono text-xs'
+                'border-input w-full rounded-md border',
+                'bg-card min-h-[80px] px-3 py-2 font-mono text-xs'
               )}
               placeholder='[{"name": "Squat", "sets": 3, "reps": 8, "weight_kg": 100}]'
             />
@@ -541,8 +541,8 @@ export function WorkoutSection({
               }
             }}
             className={cls(
-              'w-full rounded-md border border-neutral-300',
-              'min-h-[60px] bg-white px-3 py-2'
+              'border-input w-full rounded-md border',
+              'bg-card min-h-[60px] px-3 py-2'
             )}
             placeholder='Optional notes about the workout...'
           />

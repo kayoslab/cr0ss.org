@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 
 /**
  * Error boundary for the dashboard segment. The message and stack go to the
@@ -20,25 +21,22 @@ export default function DashboardError({
 
   return (
     <div className='flex min-h-[60vh] items-center justify-center p-4'>
-      <div className='w-full max-w-md rounded-xl border border-neutral-200/60 bg-white p-8 shadow-sm'>
-        <h1 className='text-xl font-semibold text-neutral-900'>
+      <div className='border-border bg-card w-full max-w-md rounded-2xl border p-8'>
+        <h1 className='text-foreground text-xl font-semibold'>
           The dashboard couldn&apos;t load
         </h1>
-        <p className='mt-2 text-sm text-neutral-600'>
+        <p className='text-muted-foreground mt-2 text-sm'>
           Something went wrong while loading this page. Trying again usually
           fixes it.
         </p>
         {error.digest && (
-          <p className='mt-4 font-mono text-xs text-neutral-500'>
+          <p className='text-muted-foreground mt-4 font-mono text-xs'>
             Reference: {error.digest}
           </p>
         )}
-        <button
-          onClick={reset}
-          className='mt-6 w-full rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-700'
-        >
+        <Button onClick={reset} className='mt-6 w-full'>
           Try again
-        </button>
+        </Button>
       </div>
     </div>
   );

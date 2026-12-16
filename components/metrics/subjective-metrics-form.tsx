@@ -187,13 +187,13 @@ export function SubjectiveMetricsForm({
 
           {/* Error/Success Messages */}
           {error && (
-            <div className='rounded bg-red-50 p-2 text-sm text-red-600'>
+            <div className='rounded-lg bg-red-50 p-2 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-400'>
               {error}
             </div>
           )}
 
           {success && (
-            <div className='rounded bg-green-50 p-2 text-sm text-green-600'>
+            <div className='rounded-lg bg-green-50 p-2 text-sm text-green-600 dark:bg-green-950/40 dark:text-green-400'>
               Metrics saved successfully!
             </div>
           )}

@@ -14,16 +14,18 @@ interface LightboxImageProps {
  * Used for embedded images in rich text content
  */
 export function LightboxImage({ src, alt }: LightboxImageProps) {
+  const optimizedSrc = optimizeWithPreset(src, 'embedded');
+
   return (
-    <Lightbox src={src} alt={alt}>
+    <Lightbox src={optimizedSrc} alt={alt}>
       <ContentfulImage
-        src={optimizeWithPreset(src, 'embedded')}
+        src={optimizedSrc}
         alt={alt}
         width={0}
         height={0}
         sizes='(max-width: 900px) 100vw, 900px'
         style={{ width: '100%', height: 'auto' }}
-        className='rounded-lg'
+        className='rounded-xl'
       />
     </Lightbox>
   );

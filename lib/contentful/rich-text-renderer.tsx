@@ -88,42 +88,31 @@ export interface RichTextStyleConfig {
 }
 
 /**
- * Default styles for blog articles
+ * Default editorial styles shared by blog articles and pages. The Tailwind
+ * typography plugin handles the base rhythm; these classes tune the tokens.
  */
-export const BLOG_ARTICLE_STYLES: RichTextStyleConfig = {
-  heading1: 'font-bold text-5xl mt-12 mb-6',
-  heading2: 'font-bold text-3xl mt-10 mb-5',
-  heading3: 'font-bold text-2xl mt-8 mb-4',
-  heading4: 'font-bold text-xl mt-6 mb-3',
-  heading5: 'font-bold text-lg mt-6 mb-3',
-  heading6: 'font-bold text-base mt-6 mb-3',
-  paragraph: 'mb-6 leading-relaxed text-slate-700',
-  quote: 'border-l-4 border-gray-300 pl-4 my-6 italic text-gray-700',
-  ulList: 'list-disc list-style-position:outside ms-4',
-  olList: 'list-decimal list-style-position:outside ms-4',
-  listItem: 'my-4 list-style-position:outside ms-4',
+const EDITORIAL_STYLES: RichTextStyleConfig = {
+  heading1:
+    'mt-10 mb-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl',
+  heading2:
+    'mt-8 mb-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl',
+  heading3: 'mt-6 mb-2.5 text-xl font-semibold tracking-tight text-ink',
+  heading4: 'mt-5 mb-2 text-lg font-semibold text-ink',
+  heading5: 'mt-5 mb-2 text-base font-semibold text-ink',
+  heading6: 'mt-4 mb-2 text-sm font-semibold tracking-wide text-ink uppercase',
+  paragraph: 'mb-5 leading-relaxed',
+  quote: 'my-8 border-l-2 border-rule-strong pl-5 text-lg text-ink italic',
+  ulList: 'my-5 list-disc pl-5',
+  olList: 'my-5 list-decimal pl-5',
+  listItem: 'my-1',
   hyperlink:
-    'text-gray-700 underline decoration-gray-700/30 hover:decoration-gray-700:decoration-gray-300 transition-all duration-200',
+    'font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink',
 };
 
-/**
- * Default styles for regular pages
- */
-export const PAGE_STYLES: RichTextStyleConfig = {
-  heading1: 'font-bold text-5xl mt-12 mb-6',
-  heading2: 'font-bold text-3xl mt-10 mb-5',
-  heading3: 'font-bold text-2xl mt-8 mb-4',
-  heading4: 'font-bold text-xl mt-6 mb-3',
-  heading5: 'font-bold text-lg mt-6 mb-3',
-  heading6: 'font-bold text-base mt-6 mb-3',
-  paragraph: 'mb-6 leading-relaxed text-slate-700',
-  quote: 'border-l-4 border-gray-300 pl-4 my-6 italic text-gray-700',
-  ulList: 'list-disc list-style-position:outside ms-4',
-  olList: 'list-decimal list-style-position:outside ms-4',
-  listItem: 'my-4 list-style-position:outside ms-4',
-  hyperlink:
-    'text-gray-700 underline decoration-gray-700/30 hover:decoration-gray-700:decoration-gray-300 transition-all duration-200',
-};
+export const BLOG_ARTICLE_STYLES = EDITORIAL_STYLES;
+export const PAGE_STYLES = EDITORIAL_STYLES;
+
+type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * Creates rich-text rendering options for Contentful content
@@ -134,8 +123,25 @@ export const PAGE_STYLES: RichTextStyleConfig = {
 export function createRichTextOptions(
   links: ContentfulLinks,
   styles: RichTextStyleConfig = BLOG_ARTICLE_STYLES,
-  options: { enableCodeSnippets?: boolean } = { enableCodeSnippets: true }
+  options: { enableCodeSnippets?: boolean; headingOffset?: number } = {
+    enableCodeSnippets: true,
+  }
 ): Options {
+  const headingOffset = options.headingOffset ?? 0;
+  const heading = (level: HeadingLevel, children: React.ReactNode) => {
+    const adjusted = Math.min(6, Math.max(1, level + headingOffset));
+    const HeadingTag = `h${adjusted}` as
+      'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+    const key = `heading${adjusted}` as
+      | 'heading1'
+      | 'heading2'
+      | 'heading3'
+      | 'heading4'
+      | 'heading5'
+      | 'heading6';
+    return <HeadingTag className={styles[key]}>{children}</HeadingTag>;
+  };
+
   // Create an asset map for quick lookups
   const assetMap = new Map<string, ContentfulAsset>();
   if (links?.assets?.block) {
@@ -146,22 +152,22 @@ export function createRichTextOptions(
 
   const renderNode: Options['renderNode'] = {
     [BLOCKS.HEADING_1]: (node: Block | Inline, children: React.ReactNode) => {
-      return <h1 className={styles.heading1}>{children}</h1>;
+      return heading(1, children);
     },
     [BLOCKS.HEADING_2]: (node: Block | Inline, children: React.ReactNode) => {
-      return <h2 className={styles.heading2}>{children}</h2>;
+      return heading(2, children);
     },
     [BLOCKS.HEADING_3]: (node: Block | Inline, children: React.ReactNode) => {
-      return <h3 className={styles.heading3}>{children}</h3>;
+      return heading(3, children);
     },
     [BLOCKS.HEADING_4]: (node: Block | Inline, children: React.ReactNode) => {
-      return <h4 className={styles.heading4}>{children}</h4>;
+      return heading(4, children);
     },
     [BLOCKS.HEADING_5]: (node: Block | Inline, children: React.ReactNode) => {
-      return <h5 className={styles.heading5}>{children}</h5>;
+      return heading(5, children);
     },
     [BLOCKS.HEADING_6]: (node: Block | Inline, children: React.ReactNode) => {
-      return <h6 className={styles.heading6}>{children}</h6>;
+      return heading(6, children);
     },
     [BLOCKS.PARAGRAPH]: (node: Block | Inline, children: React.ReactNode) => {
       return <p className={styles.paragraph}>{children}</p>;
@@ -180,9 +186,11 @@ export function createRichTextOptions(
     },
     [BLOCKS.TABLE]: (node: Block | Inline, children: React.ReactNode) => {
       return (
-        <table>
-          <tbody>{children}</tbody>
-        </table>
+        <div className='border-rule my-6 overflow-x-auto rounded-xl border'>
+          <table className='w-full border-collapse text-left text-sm'>
+            <tbody>{children}</tbody>
+          </table>
+        </div>
       );
     },
     [BLOCKS.EMBEDDED_ASSET]: (node: Block | Inline) => {
@@ -256,6 +264,7 @@ export function createRichTextOptions(
           style={{ wordWrap: 'break-word' }}
         >
           {children}
+          {isExternal && <span className='sr-only'> (opens in new tab)</span>}
         </Link>
       );
     },

@@ -36,7 +36,7 @@ export function SecretSection({
           disabled={checking || !secret}
           {...blurOnMouseDown}
         >
-          {checking && <Spinner className='text-black/80' />}
+          {checking && <Spinner className='text-foreground/70' />}
           {checking ? 'Checking…' : 'Save & Load'}
         </Button>
       }
@@ -64,7 +64,9 @@ export function SecretSection({
         <span
           className={cls(
             'text-sm',
-            secretOK ? 'text-emerald-600' : 'text-neutral-500'
+            secretOK
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : 'text-muted-foreground'
           )}
         >
           {secretOK ? 'Valid' : 'Enter secret to unlock forms'}

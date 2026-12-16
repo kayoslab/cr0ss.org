@@ -4,7 +4,6 @@ import { env } from '@/env';
 import { algoliasearch } from 'algoliasearch';
 import type { SearchResponse } from '@algolia/client-search';
 import { getBlogById } from '@/lib/contentful/api/blog';
-import { Suspense } from 'react';
 import { POSTS_PER_PAGE } from '@/lib/constants';
 import { createListMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
@@ -13,6 +12,9 @@ import { tags } from '@/lib/cache/tags';
 import { normalizeQuery } from '@/lib/algolia/query';
 import { globalRateLimit } from '@/lib/rate/limit';
 import { RATE_LIMITS } from '@/lib/rate/config';
+import { Container } from '@/components/site/container';
+import { PageHeader } from '@/components/site/page-header';
+import { StatePanel } from '@/components/site/state-panel';
 
 interface AlgoliaHit {
   objectID: string;
@@ -96,33 +98,27 @@ export default async function SearchResults({ searchParams }: Props) {
   const result = await searchPosts(normalizeQuery(query), currentPage);
   if (!result) {
     return (
-      <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-        <div className='mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8'>
-          <h1 className='mb-4 text-2xl font-bold'>
-            Search Results for &ldquo;{query}&rdquo;
-          </h1>
-          <p className='text-gray-600'>
-            Search is temporarily unavailable. Please try again later.
-          </p>
-        </div>
-      </main>
+      <Container className='pt-10 pb-24 sm:pt-14'>
+        <PageHeader
+          eyebrow='Search'
+          title={`Search results for “${query}”`}
+          description='Search is temporarily unavailable. Please try again later.'
+        />
+      </Container>
     );
   }
   const { hits, nbHits } = result;
 
-  // If no results, show a message instead of empty grid
   if (nbHits === 0) {
     return (
-      <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-        <div className='mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8'>
-          <h1 className='mb-4 text-2xl font-bold'>
-            Search Results for &ldquo;{query}&rdquo;
-          </h1>
-          <p className='text-gray-600'>
-            No results found. Try different keywords or check your spelling.
-          </p>
-        </div>
-      </main>
+      <Container className='pt-10 pb-24 sm:pt-14'>
+        <PageHeader eyebrow='Search' title={`Search results for “${query}”`} />
+        <StatePanel
+          className='mt-10'
+          title='No results found'
+          description='Try different keywords or check your spelling.'
+        />
+      </Container>
     );
   }
 
@@ -141,22 +137,13 @@ export default async function SearchResults({ searchParams }: Props) {
   const totalPages = Math.ceil(nbHits / POSTS_PER_PAGE);
 
   return (
-    <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-      <Suspense
-        fallback={
-          <div className='flex min-h-screen items-center justify-center'>
-            <div className='h-32 w-32 animate-spin rounded-full border-t-2 border-b-2 border-gray-900'></div>
-          </div>
-        }
-      >
-        <BlogGrid
-          posts={posts}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          basePath={`/blog/search?q=${encodeURIComponent(query)}`}
-          title={`Search Results for \"${query}\"`}
-        />
-      </Suspense>
-    </main>
+    <BlogGrid
+      posts={posts}
+      currentPage={currentPage}
+      totalPages={totalPages}
+      basePath={`/blog/search?q=${encodeURIComponent(query)}`}
+      title={`Search results for “${query}”`}
+      eyebrow='Search'
+    />
   );
 }

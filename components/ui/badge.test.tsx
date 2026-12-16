@@ -13,8 +13,8 @@ describe('Badge', () => {
       const { getByText } = render(<Badge>Default</Badge>);
       const badge = getByText('Default');
 
-      expect(badge).toHaveClass('bg-gray-100');
-      expect(badge).toHaveClass('text-gray-700');
+      expect(badge).toHaveClass('bg-muted');
+      expect(badge).toHaveClass('text-muted-foreground');
       expect(badge).toHaveClass('px-2.5');
       expect(badge).toHaveClass('py-1');
     });
@@ -25,8 +25,8 @@ describe('Badge', () => {
       const { getByText } = render(<Badge variant='primary'>Primary</Badge>);
       const badge = getByText('Primary');
 
-      expect(badge).toHaveClass('bg-blue-100');
-      expect(badge).toHaveClass('text-blue-700');
+      expect(badge).toHaveClass('bg-primary/10');
+      expect(badge).toHaveClass('text-primary');
     });
 
     it('should render secondary variant', () => {
@@ -35,24 +35,26 @@ describe('Badge', () => {
       );
       const badge = getByText('Secondary');
 
-      expect(badge).toHaveClass('bg-gray-600');
-      expect(badge).toHaveClass('text-white');
+      expect(badge).toHaveClass('bg-secondary');
+      expect(badge).toHaveClass('text-secondary-foreground');
     });
 
     it('should render success variant', () => {
       const { getByText } = render(<Badge variant='success'>Success</Badge>);
       const badge = getByText('Success');
 
-      expect(badge).toHaveClass('bg-green-100');
-      expect(badge).toHaveClass('text-green-700');
+      expect(badge).toHaveClass('bg-emerald-100');
+      expect(badge).toHaveClass('text-emerald-700');
+      expect(badge).toHaveClass('dark:bg-emerald-950');
     });
 
     it('should render warning variant', () => {
       const { getByText } = render(<Badge variant='warning'>Warning</Badge>);
       const badge = getByText('Warning');
 
-      expect(badge).toHaveClass('bg-yellow-100');
-      expect(badge).toHaveClass('text-yellow-700');
+      expect(badge).toHaveClass('bg-amber-100');
+      expect(badge).toHaveClass('text-amber-800');
+      expect(badge).toHaveClass('dark:bg-amber-950');
     });
 
     it('should render danger variant', () => {
@@ -68,7 +70,7 @@ describe('Badge', () => {
       const badge = getByText('Outline');
 
       expect(badge).toHaveClass('border');
-      expect(badge).toHaveClass('border-gray-300');
+      expect(badge).toHaveClass('border-border');
       expect(badge).toHaveClass('bg-transparent');
     });
   });
@@ -125,7 +127,7 @@ describe('Badge', () => {
       const badge = getByText('Custom');
 
       expect(badge).toHaveClass('custom-class');
-      expect(badge).toHaveClass('inline-flex'); // base style still applied
+      expect(badge).toHaveClass('inline-flex');
     });
   });
 

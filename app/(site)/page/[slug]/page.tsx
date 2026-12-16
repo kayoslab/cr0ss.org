@@ -1,11 +1,12 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { Skeleton } from '@/components/ui/skeleton';
 import { getAllPages, getPage } from '@/lib/contentful/api/page';
 import { PageProps } from '@/lib/contentful/api/props/page';
 import { Page } from '@/components/page/page';
 import { createPageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
+import { Container } from '@/components/site/container';
+import { Skeleton } from '@/components/site/skeleton';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -57,39 +58,32 @@ async function PageBody({ params }: Props) {
     notFound();
   }
 
-  return (
-    <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-      <Page page={page} />
-    </main>
-  );
+  return <Page page={page} />;
 }
 
 function ContentLoading() {
   return (
-    <main
-      className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'
+    <Container
+      className='pt-10 pb-24 sm:pt-14'
       aria-busy='true'
+      aria-label='Loading page'
     >
-      <section className='mx-auto w-full max-w-7xl'>
-        <div className='space-y-12 px-4 md:px-6'>
-          <div className='space-y-4'>
-            <Skeleton className='h-10 w-2/3 sm:h-12' />
-          </div>
-          <div className='grid gap-8 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]'>
-            <Skeleton className='mx-auto aspect-square w-full max-w-xs rounded-xl md:mx-0 md:max-w-none' />
-            <div className='space-y-6'>
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className='space-y-2'>
-                  <Skeleton className='h-5 w-full md:h-6' />
-                  <Skeleton className='h-5 w-full md:h-6' />
-                  <Skeleton className='h-5 w-4/5 md:h-6' />
-                </div>
-              ))}
+      <div className='max-w-4xl'>
+        <Skeleton className='h-10 w-56 sm:h-12' />
+      </div>
+      <div className='mt-10 grid gap-8 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]'>
+        <Skeleton className='mx-auto aspect-square w-full max-w-xs rounded-2xl md:mx-0 md:max-w-none' />
+        <div className='space-y-4'>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className='space-y-2'>
+              <Skeleton className='h-5 w-full' />
+              <Skeleton className='h-5 w-full' />
+              <Skeleton className='h-5 w-4/5' />
             </div>
-          </div>
+          ))}
         </div>
-      </section>
-    </main>
+      </div>
+    </Container>
   );
 }
 

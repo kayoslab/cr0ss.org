@@ -56,7 +56,7 @@ export function GoalsSection({
           {...blurOnMouseDown}
           disabled={!secretOK || savingGoals}
         >
-          {savingGoals && <Spinner className='text-black/80' />}
+          {savingGoals && <Spinner className='text-foreground/70' />}
           {savingGoals ? 'Saving…' : 'Save Goals'}
         </Button>
       }

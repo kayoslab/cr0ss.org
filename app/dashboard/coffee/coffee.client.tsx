@@ -193,7 +193,7 @@ export default function CoffeeClient({
           index='time'
           categories={['intake_mg', 'body_mg']}
         />
-        <p className='mt-2 text-xs text-neutral-500'>
+        <p className='text-muted-foreground mt-2 text-xs'>
           Intake: caffeine consumed (mg) at that time. Body: modeled remaining
           caffeine (mg) in body over the day.
         </p>
@@ -203,7 +203,7 @@ export default function CoffeeClient({
       <div className='gap-4'>
         <Link
           href='/coffee'
-          className='inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 shadow-sm transition-all hover:border-neutral-300 hover:bg-neutral-200'
+          className='border-border bg-muted text-foreground hover:border-input hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-all'
         >
           View Coffee Collection
           <svg

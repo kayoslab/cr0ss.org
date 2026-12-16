@@ -13,20 +13,19 @@ export default function SiteLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className='site-shell flex min-h-screen flex-col'>
       <a
         href='#main'
-        className='sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg'
+        className='focus:bg-surface focus:text-ink sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg'
       >
         Skip to content
       </a>
       <Navigation />
-      {/* Pages render their own <main>; this is only the skip-link target. */}
-      <div id='main' className='flex-grow'>
+      <main id='main' tabIndex={-1} className='flex-1 focus:outline-none'>
         {children}
-      </div>
+      </main>
       <Footer />
       <WebVitalsReporter />
-    </>
+    </div>
   );
 }

@@ -37,10 +37,7 @@ export default function DashboardSkeleton() {
       {/* Goals: two cards, three progress rows each */}
       <div className='grid gap-6 md:grid-cols-2'>
         {Array.from({ length: 2 }).map((_, i) => (
-          <div
-            key={i}
-            className='rounded-xl border border-neutral-200/60 bg-white p-6 shadow-sm'
-          >
+          <div key={i} className='border-border bg-card rounded-2xl border p-6'>
             <Skeleton className='mb-4 h-7 w-32' />
             <div className='space-y-4'>
               {Array.from({ length: 3 }).map((_, j) => (
@@ -62,7 +59,7 @@ export default function DashboardSkeleton() {
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
-            className='flex flex-col items-center gap-2 rounded-xl border border-neutral-200/60 bg-white p-6 shadow-sm'
+            className='border-border bg-card flex flex-col items-center gap-2 rounded-2xl border p-6'
           >
             <Skeleton className='h-8 w-8' />
             <Skeleton className='h-6 w-20' />

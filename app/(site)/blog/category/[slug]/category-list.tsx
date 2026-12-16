@@ -30,14 +30,13 @@ export async function CategoryList({
   if (page > totalPages) notFound();
 
   return (
-    <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-      <BlogGrid
-        posts={collection.items as unknown as BlogProps[]}
-        currentPage={page}
-        totalPages={totalPages}
-        basePath={`/blog/category/${slug}`}
-        title={category.title}
-      />
-    </main>
+    <BlogGrid
+      posts={collection.items as unknown as BlogProps[]}
+      currentPage={page}
+      totalPages={totalPages}
+      basePath={`/blog/category/${slug}`}
+      title={category.title}
+      eyebrow='Category'
+    />
   );
 }

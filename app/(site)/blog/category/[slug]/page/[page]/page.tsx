@@ -51,13 +51,7 @@ async function PagedList({ params }: Props) {
 
 export default function CategoryPagePaged(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-          <BlogGridSkeleton count={POSTS_PER_PAGE} />
-        </main>
-      }
-    >
+    <Suspense fallback={<BlogGridSkeleton count={POSTS_PER_PAGE} />}>
       <PagedList {...props} />
     </Suspense>
   );

@@ -1,9 +1,11 @@
 allowBuilds:
+  '@vgpu/adapter-node': false
   bufferutil: false
   esbuild: true
   msw: true
   sharp: true
   unrs-resolver: true
+  webgpu: false
 
 # Security patches for transitive dependencies whose parents still pin vulnerable ranges.
 overrides:

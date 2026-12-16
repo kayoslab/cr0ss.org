@@ -62,7 +62,7 @@ export function ProgressRow({
     <div>
       <div className='mb-2 flex justify-between text-sm'>
         <span className='font-medium'>{name}</span>
-        <span className='text-neutral-500'>
+        <span className='text-muted-foreground'>
           {displayValue} / {displayTarget} {unit}
           {showPercentage && ` (${Math.round(percentage)}%)`}
         </span>

@@ -1,18 +1,26 @@
 import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
-import { ContentfulImage } from '@/components/ui/contentful-image';
-import { BlogProps } from '@/lib/contentful/api/props/blog';
 import Link from 'next/link';
+import { Quote } from 'lucide-react';
+import { ContentfulImage } from '@/components/ui/contentful-image';
+import { Lightbox } from '@/components/ui/lightbox';
+import { BlogProps } from '@/lib/contentful/api/props/blog';
 import { CategoryProps } from '@/lib/contentful/api/props/category';
 import {
   createRichTextOptions,
   BLOG_ARTICLE_STYLES,
 } from '@/lib/contentful/rich-text-renderer';
 import { optimizeWithPreset } from '@/lib/contentful/image-utils';
-import { Lightbox } from '@/components/ui/lightbox';
 import {
   RecommendationCard,
   toCardPost,
 } from '@/components/blog/recommendation-card';
+import { BackLink } from '@/components/site/back-link';
+import { Container } from '@/components/site/container';
+import { Prose } from '@/components/site/prose';
+import { SectionHeader } from '@/components/site/section-header';
+import { tagStyles } from '@/components/site/tag';
+import { cn } from '@/lib/utils';
+import { SITE_AUTHOR } from '@/lib/constants';
 
 export const Blog = ({
   blog,
@@ -21,7 +29,6 @@ export const Blog = ({
   blog: BlogProps;
   recommendations: BlogProps[];
 }) => {
-  // Format the date
   const publishDate = new Date(blog.sys.firstPublishedAt).toLocaleDateString(
     'en-US',
     {
@@ -31,104 +38,120 @@ export const Blog = ({
     }
   );
 
-  let recommendationsJSX = (
-    <div className='flex flex-col space-y-4 font-bold tracking-tighter sm:text-xl'></div>
-  );
-  if (recommendations.length > 0) {
-    recommendationsJSX = (
-      <div className='flex flex-col space-y-4 font-bold tracking-tighter sm:text-xl'>
-        Continue reading:
-      </div>
-    );
-  }
+  const categories = blog.categoriesCollection?.items ?? [];
 
   return (
-    <section className='mx-auto w-full max-w-7xl'>
-      <div className='space-y-12 px-4 md:px-6'>
-        <div className='space-y-4'>
-          <h1 className='text-4xl font-bold tracking-tighter sm:text-5xl'>
-            {blog.title}
-          </h1>
-          <div className='text-zinc-500 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed'>
-            By{' '}
-            <Link href={`/`}>
-              <u>{'cr0ss'}</u>
-            </Link>
-            {' published on '}
-            {publishDate}
-            {' in '}
-            {blog.categoriesCollection.items.length > 0 ? '|' : ''}
-            {blog.categoriesCollection.items.map((category: CategoryProps) => (
-              <u key={category.slug}>
-                <Link href={`/blog/category/` + category.slug}>
-                  {category.title}
-                </Link>
-                |
-              </u>
-            ))}
-          </div>
+    <article>
+      <Container className='pt-8 pb-24 sm:pt-10'>
+        <div className='mx-auto max-w-[44rem]'>
+          <BackLink href='/blog'>All writing</BackLink>
+
+          <header className='mt-6'>
+            <div className='text-meta text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-2 font-mono uppercase'>
+              <span>By {blog.author || SITE_AUTHOR}</span>
+              <span aria-hidden='true' className='text-ink-muted/60'>
+                /
+              </span>
+              <time dateTime={blog.sys.firstPublishedAt}>{publishDate}</time>
+              {categories.length > 0 && (
+                <>
+                  <span aria-hidden='true' className='text-ink-muted/60'>
+                    /
+                  </span>
+                  <span className='flex flex-wrap gap-1.5'>
+                    {categories.map((category: CategoryProps) => (
+                      <Link
+                        key={category.slug}
+                        href={`/blog/category/${category.slug}`}
+                        className={cn(
+                          tagStyles,
+                          'text-meta hover:border-ink/30 hover:text-ink px-2 py-0.5 font-mono uppercase transition-colors'
+                        )}
+                      >
+                        {category.title}
+                      </Link>
+                    ))}
+                  </span>
+                </>
+              )}
+            </div>
+            <h1 className='text-h1 text-ink mt-4 font-semibold text-balance break-words'>
+              {blog.title}
+            </h1>
+            {blog.summary && (
+              <p className='text-lead text-ink-soft mt-5 text-pretty'>
+                {blog.summary}
+              </p>
+            )}
+          </header>
         </div>
-        <div className='space-y-8 lg:space-y-10'>
-          {blog.heroImage?.url && (
-            <Lightbox src={blog.heroImage.url} alt={blog.title}>
+
+        {blog.heroImage?.url && (
+          <div className='border-rule bg-surface-2 mt-10 overflow-hidden rounded-2xl border'>
+            <Lightbox
+              src={optimizeWithPreset(blog.heroImage.url, 'hero')}
+              alt={blog.title}
+            >
               <ContentfulImage
                 alt={blog.title}
-                className='aspect-video w-full overflow-hidden rounded-xl object-cover'
+                className='aspect-[16/9] w-full object-cover'
                 src={optimizeWithPreset(blog.heroImage.url, 'hero')}
                 width={0}
                 height={0}
-                // max-w-7xl minus md:px-6 gutters.
-                sizes='(max-width: 1280px) 100vw, 1232px'
+                sizes='(max-width: 1280px) 100vw, 1216px'
                 style={{ width: '100%', height: 'auto' }}
                 priority={true}
                 fetchPriority='high'
               />
             </Lightbox>
+          </div>
+        )}
+
+        <div className='mx-auto mt-10 max-w-[44rem]'>
+          <Prose size='lg'>
+            {documentToReactComponents(
+              blog.details.json,
+              createRichTextOptions(blog.details.links, BLOG_ARTICLE_STYLES, {
+                headingOffset: 1,
+              })
+            )}
+          </Prose>
+
+          {blog.authorText && (
+            <footer className='border-rule mt-12 border-t pt-8'>
+              <blockquote className='border-rule-strong text-ink border-l-2 pl-5 text-lg leading-relaxed font-medium italic'>
+                <Quote
+                  className='text-ink-muted mb-3 size-5'
+                  aria-hidden='true'
+                />
+                <p>{blog.authorText}</p>
+              </blockquote>
+            </footer>
           )}
-          <div className='flex flex-col justify-between md:flex-row'>
-            <p className='text-zinc-500 md:text-2xl lg:text-3xl xl:text-4xl'>
-              {blog.summary}
-            </p>
-          </div>
-          <div className='space-y-4 md:space-y-6'>
-            <div className='space-y-2'>
-              <div className='prose prose-lg max-w-full text-zinc-500 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed'>
-                {documentToReactComponents(
-                  blog.details.json,
-                  createRichTextOptions(blog.details.links, BLOG_ARTICLE_STYLES)
-                )}
-              </div>
+        </div>
+
+        {recommendations.length > 0 && (
+          <section
+            aria-labelledby='related-posts-heading'
+            className='border-rule mt-20 border-t pt-10'
+          >
+            <SectionHeader
+              id='related-posts-heading'
+              eyebrow='Keep reading'
+              title='Related writing'
+            />
+            <div className='mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
+              {recommendations.map((recommendation: BlogProps) => (
+                <RecommendationCard
+                  key={recommendation.slug}
+                  post={toCardPost(recommendation)}
+                  headingLevel={3}
+                />
+              ))}
             </div>
-          </div>
-          <div className='flex flex-col justify-between md:flex-row'>
-            <blockquote className='text-xl font-semibold text-gray-900 italic'>
-              <svg
-                className='mb-4 h-8 w-8 text-gray-400'
-                aria-hidden='true'
-                xmlns='http://www.w3.org/2000/svg'
-                fill='currentColor'
-                viewBox='0 0 18 14'
-              >
-                <path d='M6 0H2a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4v1a3 3 0 0 1-3 3H2a1 1 0 0 0 0 2h1a5.006 5.006 0 0 0 5-5V2a2 2 0 0 0-2-2Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4v1a3 3 0 0 1-3 3h-1a1 1 0 0 0 0 2h1a5.006 5.006 0 0 0 5-5V2a2 2 0 0 0-2-2Z' />
-              </svg>
-              <p>{blog.authorText}</p>
-            </blockquote>
-          </div>
-        </div>
-      </div>
-      <div className='space-y-12 px-4 md:py-24'>
-        {recommendationsJSX}
-        <div className='space-y-12'>
-          <div className='grid gap-8 md:grid-cols-2 lg:grid-cols-3'>
-            {recommendations.map((recommendation: BlogProps) => (
-              <RecommendationCard
-                key={recommendation.slug}
-                post={toCardPost(recommendation)}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+          </section>
+        )}
+      </Container>
+    </article>
   );
 };

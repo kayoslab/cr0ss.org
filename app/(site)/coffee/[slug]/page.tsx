@@ -1,7 +1,6 @@
 import { SITE_AUTHOR } from '@/lib/constants';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { Skeleton } from '@/components/ui/skeleton';
 import { getAllCoffee, getCoffee } from '@/lib/contentful/api/coffee';
 import { CoffeeProps } from '@/lib/contentful/api/props/coffee';
 import { getAllCountries } from '@/lib/contentful/api/country';
@@ -9,6 +8,8 @@ import { CountryProps } from '@/lib/contentful/api/props/country';
 import CoffeeDetail from '@/components/coffee/coffee-detail';
 import type { Metadata } from 'next';
 import { createCoffeeBreadcrumbJsonLd } from '@/lib/metadata';
+import { Container } from '@/components/site/container';
+import { Skeleton } from '@/components/site/skeleton';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -261,47 +262,46 @@ async function CoffeeDetailContent({ params }: Props) {
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <main className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'>
-        <CoffeeDetail coffee={coffee} originCountry={originCountry} />
-      </main>
+      <CoffeeDetail coffee={coffee} originCountry={originCountry} />
     </>
   );
 }
 
 function ContentLoading() {
   return (
-    <main
-      className='flex min-h-screen flex-col items-center justify-between bg-white pb-24'
+    <Container
+      className='pt-8 pb-24 sm:pt-10'
       aria-busy='true'
+      aria-label='Loading coffee'
     >
-      <div className='mx-auto w-full max-w-7xl'>
-        <div className='space-y-12 px-4 py-16 md:px-6'>
+      <Skeleton className='h-5 w-32' />
+      <Skeleton className='mt-6 h-10 w-2/3 sm:h-12' />
+      <Skeleton className='mt-3 h-6 w-1/3' />
+      <div className='mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start'>
+        <div className='space-y-10'>
           <div>
-            <Skeleton className='mb-8 h-5 w-40' />
-            <div className='mb-8'>
-              <Skeleton className='mb-2 h-10 w-2/3' />
-              <Skeleton className='h-7 w-1/3' />
-            </div>
-            <div className='mb-12'>
-              <Skeleton className='mb-4 h-8 w-24' />
-              <Skeleton className='aspect-[1010/666] w-full rounded-xl' />
-            </div>
-            <div className='mb-12 grid grid-cols-1 gap-8 md:grid-cols-2'>
-              {Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className='space-y-6'>
-                  <Skeleton className='h-7 w-28' />
-                  <div className='space-y-2'>
-                    {Array.from({ length: 5 }).map((_, j) => (
-                      <Skeleton key={j} className='h-5 w-2/3' />
-                    ))}
-                  </div>
-                </div>
+            <Skeleton className='h-8 w-24' />
+            <Skeleton className='mt-4 aspect-[16/9] w-full rounded-2xl' />
+          </div>
+          <div>
+            <Skeleton className='h-8 w-40' />
+            <div className='mt-4 space-y-3'>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className='h-5 w-full' />
               ))}
             </div>
           </div>
         </div>
+        <div className='space-y-6'>
+          <Skeleton className='aspect-[4/3] w-full rounded-2xl' />
+          <div className='border-rule space-y-3 rounded-2xl border p-6'>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className='h-5 w-full' />
+            ))}
+          </div>
+        </div>
       </div>
-    </main>
+    </Container>
   );
 }
 

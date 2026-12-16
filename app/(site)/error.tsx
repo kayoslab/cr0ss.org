@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link from 'next/link';
+import { ButtonLink, buttonStyles } from '@/components/site/button-link';
+import { cn } from '@/lib/utils';
 
 /**
  * Error boundary for the public site. Renders inside the site layout, so the
@@ -20,32 +21,39 @@ export default function SiteError({
   }, [error]);
 
   return (
-    <div className='flex min-h-[60vh] items-center justify-center p-4'>
-      <div className='w-full max-w-md rounded-xl border border-neutral-200/60 bg-white p-8 shadow-sm'>
-        <h1 className='text-xl font-semibold text-neutral-900'>
+    <div className='flex min-h-[60vh] items-center justify-center px-5 py-24'>
+      <div
+        role='alert'
+        className='border-border bg-card w-full max-w-md rounded-2xl border p-8'
+      >
+        <p className='text-meta text-ink-muted font-mono uppercase'>
+          Something went wrong
+        </p>
+        <h1 className='text-h2 text-ink mt-3 font-semibold'>
           This page couldn&apos;t load
         </h1>
-        <p className='mt-2 text-sm text-neutral-600'>
+        <p className='text-muted-foreground mt-3 text-sm leading-relaxed'>
           Something went wrong while loading it. Trying again usually fixes it.
         </p>
         {error.digest && (
-          <p className='mt-4 font-mono text-xs text-neutral-500'>
+          <p className='text-ink-muted mt-4 font-mono text-xs'>
             Reference: {error.digest}
           </p>
         )}
         <div className='mt-6 flex gap-3'>
           <button
+            type='button'
             onClick={reset}
-            className='flex-1 rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-700'
+            className={cn(
+              buttonStyles({ variant: 'primary', size: 'sm' }),
+              'flex-1'
+            )}
           >
             Try again
           </button>
-          <Link
-            href='/'
-            className='flex-1 rounded-md border border-neutral-300 px-4 py-2.5 text-center text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-50'
-          >
+          <ButtonLink href='/' variant='secondary' size='sm' className='flex-1'>
             Go home
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </div>

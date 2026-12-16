@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { ThemeProvider } from '@/components/theme-provider';
 import {
   SITE_AUTHOR,
   SITE_DESCRIPTION,
@@ -18,6 +19,7 @@ const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' });
 const geistMono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-geist-mono',
+  preload: false,
 });
 
 // Site-wide defaults. Pages set a bare title and the template adds the
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export const viewport: Viewport = { colorScheme: 'light' };
+export const viewport: Viewport = { colorScheme: 'light dark' };
 
 export default function RootLayout({
   children,
@@ -47,11 +49,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en' className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang='en'
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
       <body className='flex min-h-screen flex-col font-sans antialiased'>
-        {children}
-        <Analytics />
-        <SpeedInsights />
+        <ThemeProvider
+          attribute='class'
+          defaultTheme='system'
+          enableSystem
+          enableColorScheme={false}
+          disableTransitionOnChange
+        >
+          {children}
+          <Analytics />
+          <SpeedInsights />
+        </ThemeProvider>
       </body>
     </html>
   );

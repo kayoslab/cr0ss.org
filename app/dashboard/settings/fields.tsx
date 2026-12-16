@@ -41,8 +41,8 @@ export function Card({
   footer?: React.ReactNode;
 }) {
   return (
-    <section className='rounded-lg border border-neutral-200 bg-white p-4'>
-      <div className='mb-3 text-sm font-medium text-neutral-700'>{title}</div>
+    <section className='border-border bg-card rounded-lg border p-4'>
+      <div className='text-foreground mb-3 text-sm font-medium'>{title}</div>
       {children}
       {footer && <div className='pt-3'>{footer}</div>}
     </section>

@@ -1,64 +1,67 @@
 'use client';
-import { ContentfulImage } from '@/components/ui/contentful-image';
-import { AlgoliaHit } from '@/lib/algolia/client';
+
+import { ChevronRight } from 'lucide-react';
+import type { AlgoliaHit } from '@/lib/algolia/client';
 import { optimizeWithPreset } from '@/lib/contentful/image-utils';
-import { Badge } from '@/components/ui';
+import { Tag } from '@/components/site/tag';
+import { cn } from '@/lib/utils';
 
 interface Props {
   hit: AlgoliaHit;
   onClick: (hit: AlgoliaHit) => void;
   isSelected: boolean;
+  id?: string;
 }
 
-export function SearchResult({ hit, onClick, isSelected }: Props) {
+export function SearchResult({ hit, onClick, isSelected, id }: Props) {
   const thumbnailUrl = hit.image
     ? optimizeWithPreset(hit.image, 'searchThumbnail')
     : null;
 
   return (
     <button
+      id={id}
+      type='button'
+      role='option'
+      aria-selected={isSelected}
       onClick={() => onClick(hit)}
-      className={`flex w-full items-start gap-3 px-3 py-2.5 text-left transition-colors ${isSelected ? 'bg-blue-50' : 'hover:bg-gray-50'} border-b border-gray-100 last:border-b-0`}
+      className={cn(
+        'flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
+        isSelected ? 'bg-surface-2' : 'hover:bg-surface-2/70'
+      )}
     >
-      {/* Thumbnail */}
       {thumbnailUrl && (
-        <div className='shrink-0 overflow-hidden rounded'>
-          <ContentfulImage
+        <div className='bg-surface-2 shrink-0 overflow-hidden rounded-lg'>
+          {/* Fixed-size Contentful thumbnail; a plain img keeps next/image out of this client island. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={thumbnailUrl}
-            alt={hit.title ? `${hit.title} thumbnail` : 'Blog post thumbnail'}
+            alt=''
             width={48}
             height={36}
-            className='object-cover'
+            loading='lazy'
+            decoding='async'
+            className='h-10 w-12 object-cover'
           />
         </div>
       )}
 
-      {/* Content */}
       <div className='min-w-0 flex-1'>
-        <div
-          className={`truncate text-sm font-medium ${isSelected ? 'text-blue-900' : 'text-gray-900'}`}
-        >
-          {hit.title}
-        </div>
+        <div className='text-ink truncate text-sm font-medium'>{hit.title}</div>
         {hit.summary && (
-          <div className='mt-0.5 line-clamp-1 text-xs text-gray-500'>
+          <div className='text-ink-soft mt-0.5 line-clamp-1 text-xs'>
             {hit.summary}
           </div>
         )}
         {hit.categories && hit.categories.length > 0 && (
-          <div className='mt-1 flex flex-wrap gap-1'>
+          <div className='mt-1.5 flex flex-wrap items-center gap-1'>
             {hit.categories.slice(0, 2).map((category) => (
-              <Badge
-                key={category}
-                variant={isSelected ? 'primary' : 'default'}
-                size='sm'
-                className='text-[10px]'
-              >
+              <Tag key={category} className='px-2 py-0.5 text-[10px]'>
                 {category}
-              </Badge>
+              </Tag>
             ))}
             {hit.categories.length > 2 && (
-              <span className='text-[10px] text-gray-400'>
+              <span className='text-ink-muted text-[11px]'>
                 +{hit.categories.length - 2}
               </span>
             )}
@@ -66,24 +69,13 @@ export function SearchResult({ hit, onClick, isSelected }: Props) {
         )}
       </div>
 
-      {/* Arrow indicator */}
-      <div
-        className={`shrink-0 self-center ${isSelected ? 'text-blue-500' : 'text-gray-300'}`}
-      >
-        <svg
-          className='h-4 w-4'
-          fill='none'
-          viewBox='0 0 24 24'
-          stroke='currentColor'
-        >
-          <path
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            strokeWidth={2}
-            d='M9 5l7 7-7 7'
-          />
-        </svg>
-      </div>
+      <ChevronRight
+        className={cn(
+          'mt-0.5 size-4 shrink-0',
+          isSelected ? 'text-ink' : 'text-ink-muted'
+        )}
+        aria-hidden='true'
+      />
     </button>
   );
 }

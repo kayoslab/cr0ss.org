@@ -126,7 +126,7 @@ export function BodySection({
           {...blurOnMouseDown}
           disabled={!secretOK || savingBody}
         >
-          {savingBody && <Spinner className='text-black/80' />}
+          {savingBody && <Spinner className='text-foreground/70' />}
           {savingBody ? 'Saving…' : 'Save Body'}
         </Button>
       }
@@ -139,7 +139,7 @@ export function BodySection({
       >
         {/* Core Metrics Section */}
         <div>
-          <h3 className='mb-3 text-sm font-medium text-neutral-700'>
+          <h3 className='text-foreground mb-3 text-sm font-medium'>
             Core Metrics
           </h3>
           <div className='grid grid-cols-2 gap-4'>
@@ -192,7 +192,7 @@ export function BodySection({
 
         {/* Caffeine Metabolism Section */}
         <div>
-          <h3 className='mb-3 text-sm font-medium text-neutral-700'>
+          <h3 className='text-foreground mb-3 text-sm font-medium'>
             Caffeine Metabolism
           </h3>
           <div className='grid grid-cols-2 gap-4'>
@@ -248,9 +248,7 @@ export function BodySection({
 
         {/* Optional Demographics Section */}
         <div>
-          <h3 className='mb-3 text-sm font-medium text-neutral-700'>
-            Optional
-          </h3>
+          <h3 className='text-foreground mb-3 text-sm font-medium'>Optional</h3>
           <div className='grid grid-cols-2 gap-4'>
             <NumField
               label='Age'
@@ -289,7 +287,7 @@ export function BodySection({
           </div>
         </div>
       </form>
-      <p className='mt-2 text-xs text-neutral-500'>
+      <p className='text-muted-foreground mt-2 text-xs'>
         Body fat % improves caffeine calculations. Vd is per kg lean body mass
         (~0.6 L/kg).
       </p>

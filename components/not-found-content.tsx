@@ -1,37 +1,27 @@
-import Link from 'next/link';
+import { ButtonLink } from '@/components/site/button-link';
 
 /**
  * The 404 body shared by app/not-found.tsx (unmatched URLs, rendered under
  * the root layout only) and app/(site)/not-found.tsx (`notFound()` from a
- * site route, rendered inside the site layout). Each adds only the chrome
- * its position lacks.
+ * site route, rendered inside the site layout). Each wrapper supplies the
+ * page chrome and <main> landmark.
  */
 export function NotFoundContent() {
   return (
-    <main className='flex flex-grow items-center justify-center px-4 py-24'>
-      <div className='max-w-md text-center'>
-        <p className='font-mono text-sm text-neutral-500'>404</p>
-        <h1 className='mt-2 text-3xl font-bold tracking-tight text-neutral-900'>
-          Page not found
-        </h1>
-        <p className='mt-4 text-neutral-600'>
-          The page you are looking for does not exist or has moved.
-        </p>
-        <div className='mt-8 flex justify-center gap-3'>
-          <Link
-            href='/'
-            className='rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-700'
-          >
-            Go home
-          </Link>
-          <Link
-            href='/blog'
-            className='rounded-md border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-50'
-          >
-            Read the blog
-          </Link>
-        </div>
+    <section className='mx-auto flex max-w-md flex-col items-center px-5 py-24 text-center'>
+      <p className='text-meta text-ink-muted font-mono uppercase'>404</p>
+      <h1 className='text-h2 text-ink mt-3 font-semibold'>Page not found</h1>
+      <p className='text-muted-foreground mt-3'>
+        The page you are looking for does not exist or has moved.
+      </p>
+      <div className='mt-8 flex flex-wrap justify-center gap-3'>
+        <ButtonLink href='/' size='sm'>
+          Go home
+        </ButtonLink>
+        <ButtonLink href='/blog' variant='secondary' size='sm'>
+          Read the blog
+        </ButtonLink>
       </div>
-    </main>
+    </section>
   );
 }

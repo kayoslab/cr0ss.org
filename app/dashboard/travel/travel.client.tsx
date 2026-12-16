@@ -35,7 +35,7 @@ export default function TravelClient({
   return (
     <div className='space-y-6'>
       {/* Map */}
-      <div className='rounded-xl border border-neutral-200/60 shadow-sm'>
+      <div className='border-border rounded-xl border'>
         <div className='p-2 sm:p-3 md:p-4'>
           <MapClient
             lat={lat}
@@ -103,7 +103,7 @@ export default function TravelClient({
       <div className='gap-4'>
         <Link
           href='/blog/category/travel'
-          className='inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 shadow-sm transition-all hover:border-neutral-300 hover:bg-neutral-200'
+          className='border-border bg-muted text-foreground hover:border-input hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-all'
         >
           View Travel Blog
           <svg

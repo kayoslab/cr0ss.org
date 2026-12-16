@@ -190,9 +190,7 @@ export default function WorkoutsClient({
                           ? 0.2
                           : Math.max(0.3, Math.min(1, duration_min / max));
                       const bgClass =
-                        duration_min === 0
-                          ? 'bg-neutral-500'
-                          : 'bg-[color:var(--chart-1)]';
+                        duration_min === 0 ? 'bg-muted' : 'bg-primary';
 
                       return (
                         <div
@@ -206,9 +204,9 @@ export default function WorkoutsClient({
 
                           {duration_min > 0 && workouts.length > 0 && (
                             <div className='pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 group-hover:block'>
-                              <div className='rounded border border-gray-200 bg-white px-2.5 py-1.5 text-xs whitespace-nowrap text-black shadow-xl'>
+                              <div className='border-border bg-card text-foreground rounded border px-2.5 py-1.5 text-xs whitespace-nowrap shadow-xl'>
                                 <div className='font-semibold'>{date}</div>
-                                <div className='text-black'>
+                                <div className='text-foreground'>
                                   {workouts
                                     .map(
                                       (w) =>

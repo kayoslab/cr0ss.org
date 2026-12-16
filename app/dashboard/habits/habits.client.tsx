@@ -182,7 +182,7 @@ export default function HabitsClient({
             y='sleep_score'
             groupField='category'
           />
-          <p className='mt-2 text-xs text-neutral-500'>
+          <p className='text-muted-foreground mt-2 text-xs'>
             Each dot is a day — X: Estimated remaining caffeine (mg) at the end
             of the day before. Y: sleep score. Green dots: no workout day
             before. Purple dots: workout day before.

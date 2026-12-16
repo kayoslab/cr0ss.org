@@ -15,10 +15,22 @@ export const metadata: Metadata = {
  */
 export default function NotFound() {
   return (
-    <>
+    <div className='site-shell flex min-h-screen flex-col'>
+      <a
+        href='#main'
+        className='focus:bg-surface focus:text-ink sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg'
+      >
+        Skip to content
+      </a>
       <Navigation />
-      <NotFoundContent />
+      <main
+        id='main'
+        tabIndex={-1}
+        className='flex flex-1 items-center justify-center focus:outline-none'
+      >
+        <NotFoundContent />
+      </main>
       <Footer />
-    </>
+    </div>
   );
 }
