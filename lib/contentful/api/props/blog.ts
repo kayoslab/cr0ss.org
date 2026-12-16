@@ -20,6 +20,9 @@ export interface BlogProps {
       id: string;
     };
     url: string;
+    width?: number;
+    height?: number;
+    description?: string;
   };
   details: {
     json: Document;
@@ -56,6 +59,9 @@ export const BLOG_GRAPHQL_FIELDS = `
       id
     }
     url
+    width
+    height
+    description
   }
   details {
     json

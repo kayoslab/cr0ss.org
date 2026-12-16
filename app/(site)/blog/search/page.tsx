@@ -1,9 +1,9 @@
 import { BlogProps } from '@/lib/contentful/api/props/blog';
-import BlogGrid from '@/components/blog/blog-grid';
 import { env } from '@/env';
 import { algoliasearch } from 'algoliasearch';
 import type { SearchResponse } from '@algolia/client-search';
 import { getBlogById } from '@/lib/contentful/api/blog';
+import { getAllCategories } from '@/lib/contentful/api/category';
 import { POSTS_PER_PAGE } from '@/lib/constants';
 import { createListMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
@@ -12,9 +12,12 @@ import { tags } from '@/lib/cache/tags';
 import { normalizeQuery } from '@/lib/algolia/query';
 import { globalRateLimit } from '@/lib/rate/limit';
 import { RATE_LIMITS } from '@/lib/rate/config';
-import { Container } from '@/components/site/container';
-import { PageHeader } from '@/components/site/page-header';
+import { Pagination } from '@/components/site/pagination';
 import { StatePanel } from '@/components/site/state-panel';
+import {
+  BlogSearchShell,
+  SearchResultRow,
+} from '@/components/blog/blog-search';
 
 interface AlgoliaHit {
   objectID: string;
@@ -92,33 +95,46 @@ export async function generateMetadata({
 
 export default async function SearchResults({ searchParams }: Props) {
   const { q, page } = await searchParams;
-  const query = q || '';
-  const currentPage = Number(page) || 1;
+  const query = (q || '').trim();
+  const currentPage = Math.max(1, Number(page) || 1);
+  const categories = await getAllCategories();
+
+  if (!query) {
+    return (
+      <BlogSearchShell query='' categories={categories}>
+        <StatePanel
+          title='Search the blog'
+          description='Enter a keyword above to find essays by title, summary or topic.'
+        />
+      </BlogSearchShell>
+    );
+  }
 
   const result = await searchPosts(normalizeQuery(query), currentPage);
   if (!result) {
     return (
-      <Container className='pt-10 pb-24 sm:pt-14'>
-        <PageHeader
-          eyebrow='Search'
-          title={`Search results for “${query}”`}
-          description='Search is temporarily unavailable. Please try again later.'
+      <BlogSearchShell query={query} categories={categories}>
+        <StatePanel
+          title='Search is temporarily unavailable'
+          description='Please try again in a moment.'
         />
-      </Container>
+      </BlogSearchShell>
     );
   }
   const { hits, nbHits } = result;
 
   if (nbHits === 0) {
     return (
-      <Container className='pt-10 pb-24 sm:pt-14'>
-        <PageHeader eyebrow='Search' title={`Search results for “${query}”`} />
+      <BlogSearchShell
+        query={query}
+        count={`0 results for “${query}”`}
+        categories={categories}
+      >
         <StatePanel
-          className='mt-10'
           title='No results found'
           description='Try different keywords or check your spelling.'
         />
-      </Container>
+      </BlogSearchShell>
     );
   }
 
@@ -134,16 +150,28 @@ export default async function SearchResults({ searchParams }: Props) {
     })
   ).then((posts) => posts.filter((post): post is BlogProps => post !== null));
 
-  const totalPages = Math.ceil(nbHits / POSTS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(nbHits / POSTS_PER_PAGE));
 
   return (
-    <BlogGrid
-      posts={posts}
-      currentPage={currentPage}
-      totalPages={totalPages}
-      basePath={`/blog/search?q=${encodeURIComponent(query)}`}
-      title={`Search results for “${query}”`}
-      eyebrow='Search'
-    />
+    <BlogSearchShell
+      query={query}
+      count={`${nbHits} result${nbHits === 1 ? '' : 's'} for “${query}”`}
+      categories={categories}
+    >
+      <div className='space-y-3'>
+        {posts.map((post) => (
+          <SearchResultRow key={post.sys.id} post={post} query={query} />
+        ))}
+      </div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageHref={(pageNumber) =>
+          pageNumber === 1
+            ? `/blog/search?q=${encodeURIComponent(query)}`
+            : `/blog/search?q=${encodeURIComponent(query)}&page=${pageNumber}`
+        }
+      />
+    </BlogSearchShell>
   );
 }

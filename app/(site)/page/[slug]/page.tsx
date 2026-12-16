@@ -6,6 +6,7 @@ import { Page } from '@/components/page/page';
 import { createPageMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import { Container } from '@/components/site/container';
+import { ReadingMeasure, ReadingShell } from '@/components/site/reading-shell';
 import { Skeleton } from '@/components/site/skeleton';
 
 type Props = {
@@ -64,25 +65,27 @@ async function PageBody({ params }: Props) {
 function ContentLoading() {
   return (
     <Container
-      className='pt-10 pb-24 sm:pt-14'
+      className='pt-8 pb-24 sm:pt-10'
       aria-busy='true'
       aria-label='Loading page'
     >
-      <div className='max-w-4xl'>
-        <Skeleton className='h-10 w-56 sm:h-12' />
-      </div>
-      <div className='mt-10 grid gap-8 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]'>
-        <Skeleton className='mx-auto aspect-square w-full max-w-xs rounded-2xl md:mx-0 md:max-w-none' />
-        <div className='max-w-[38rem] space-y-4'>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className='space-y-2'>
-              <Skeleton className='h-5 w-full' />
-              <Skeleton className='h-5 w-full' />
-              <Skeleton className='h-5 w-4/5' />
-            </div>
-          ))}
+      <ReadingShell>
+        <div className='max-w-4xl'>
+          <Skeleton className='h-10 w-56 sm:h-12' />
         </div>
-      </div>
+        <div className='mt-10 grid gap-8 lg:grid-cols-[minmax(0,15rem)_minmax(0,38rem)] lg:gap-12'>
+          <Skeleton className='mx-auto aspect-square w-full max-w-xs rounded-2xl lg:mx-0 lg:max-w-none' />
+          <ReadingMeasure className='space-y-4'>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className='space-y-2'>
+                <Skeleton className='h-5 w-full' />
+                <Skeleton className='h-5 w-full' />
+                <Skeleton className='h-5 w-4/5' />
+              </div>
+            ))}
+          </ReadingMeasure>
+        </div>
+      </ReadingShell>
     </Container>
   );
 }

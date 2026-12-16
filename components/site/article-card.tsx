@@ -4,6 +4,7 @@ import { ContentfulImage } from '@/components/ui/contentful-image';
 import { TrackedLink } from '@/components/blog/tracked-link';
 import type { BlogProps } from '@/lib/contentful/api/props/blog';
 import { optimizeWithPreset } from '@/lib/contentful/image-utils';
+import { getReadingTimeMinutes } from '@/lib/contentful/rich-text-metrics';
 import { cn } from '@/lib/utils';
 import { Skeleton } from './skeleton';
 
@@ -13,6 +14,7 @@ export interface ArticleCardPost {
   title: string;
   summary?: string;
   publishedAt?: string;
+  readingTime?: number;
   category?: {
     title: string;
     slug: string;
@@ -20,8 +22,16 @@ export interface ArticleCardPost {
   heroImageUrl?: string;
 }
 
-export function toArticleCardPost(post: BlogProps): ArticleCardPost {
-  const category = post.categoriesCollection?.items?.[0];
+export function toArticleCardPost(
+  post: BlogProps,
+  options: { preferredCategorySlug?: string } = {}
+): ArticleCardPost {
+  const categories = post.categoriesCollection?.items ?? [];
+  const category =
+    (options.preferredCategorySlug
+      ? categories.find((item) => item.slug === options.preferredCategorySlug)
+      : undefined) ?? categories[0];
+  const readingTime = getReadingTimeMinutes(post.details?.json);
 
   return {
     id: post.sys.id,
@@ -29,6 +39,7 @@ export function toArticleCardPost(post: BlogProps): ArticleCardPost {
     title: post.title,
     summary: post.summary,
     publishedAt: post.sys.firstPublishedAt,
+    readingTime: readingTime > 0 ? readingTime : undefined,
     category: category
       ? { title: category.title, slug: category.slug }
       : undefined,
@@ -79,7 +90,7 @@ export function ArticleCard({
         {post.heroImageUrl ? (
           <ContentfulImage
             alt=''
-            className='aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]'
+            className='aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[3/2]'
             height={450}
             src={optimizedImageUrl}
             width={600}
@@ -90,13 +101,13 @@ export function ArticleCard({
           />
         ) : (
           <div
-            className='bg-surface-2 aspect-[3/2] w-full'
+            className='bg-surface-2 aspect-[16/9] w-full sm:aspect-[3/2]'
             aria-hidden='true'
           />
         )}
       </div>
-      <div className='flex flex-1 flex-col p-5 sm:p-6'>
-        {(date || post.category) && (
+      <div className='flex flex-1 flex-col p-4 sm:p-5 lg:p-6'>
+        {(date || post.category || post.readingTime) && (
           <div className='text-meta text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-1 font-mono uppercase'>
             {date && <time dateTime={post.publishedAt}>{date}</time>}
             {date && post.category && (
@@ -105,9 +116,17 @@ export function ArticleCard({
               </span>
             )}
             {post.category && <span>{post.category.title}</span>}
+            {post.readingTime && (
+              <>
+                <span aria-hidden='true' className='text-ink-muted/60'>
+                  /
+                </span>
+                <span>{post.readingTime} min read</span>
+              </>
+            )}
           </div>
         )}
-        <Heading className='text-h3 text-ink mt-3 font-semibold text-balance break-words'>
+        <Heading className='text-h3 text-ink mt-3 line-clamp-2 min-h-[2.7em] font-semibold text-balance break-words'>
           {post.title}
         </Heading>
         {post.summary && (
@@ -115,7 +134,7 @@ export function ArticleCard({
             {post.summary}
           </p>
         )}
-        <span className='text-ink mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-medium'>
+        <span className='text-ink mt-auto hidden items-center gap-1.5 pt-5 text-sm font-medium sm:inline-flex'>
           Read article
           <ArrowRight
             className='size-4 transition-transform duration-200 group-hover:translate-x-0.5'
@@ -129,7 +148,7 @@ export function ArticleCard({
   return (
     <article
       className={cn(
-        'group border-rule bg-surface hover:border-rule-strong relative flex h-full flex-col overflow-hidden rounded-2xl border transition-colors duration-200',
+        'group border-rule bg-surface hover:border-ink/25 relative flex h-full flex-col overflow-hidden rounded-2xl border transition-colors duration-200',
         className
       )}
     >
@@ -149,8 +168,8 @@ export function ArticleCard({
 export function ArticleCardSkeleton() {
   return (
     <article className='border-rule bg-surface flex h-full flex-col overflow-hidden rounded-2xl border'>
-      <Skeleton className='aspect-[3/2] w-full rounded-none' />
-      <div className='flex flex-1 flex-col p-5 sm:p-6'>
+      <Skeleton className='aspect-[16/9] w-full rounded-none sm:aspect-[3/2]' />
+      <div className='flex flex-1 flex-col p-4 sm:p-5 lg:p-6'>
         <Skeleton className='h-3.5 w-28' />
         <div className='mt-4 space-y-2'>
           <Skeleton className='h-6 w-full' />
@@ -160,7 +179,7 @@ export function ArticleCardSkeleton() {
           <Skeleton className='h-4 w-full' />
           <Skeleton className='h-4 w-4/5' />
         </div>
-        <Skeleton className='mt-6 h-4 w-24' />
+        <Skeleton className='mt-6 hidden h-4 w-24 sm:block' />
       </div>
     </article>
   );

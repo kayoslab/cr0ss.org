@@ -44,3 +44,4 @@ Before calling a change done: type-check, lint, format and the relevant tests. B
 - `docs/REVALIDATION.md` — webhook payloads and what each invalidates
 - `docs/api/openapi.yaml` — dashboard API reference
 - `docs/dashboard-data-dependencies.md`, `docs/PRD-correlation-engine.md`
+- `docs/DESIGN_SYSTEM.md` — layout shells, width tokens, typography, UX guidelines and audit checklist

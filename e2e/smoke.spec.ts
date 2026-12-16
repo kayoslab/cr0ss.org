@@ -34,7 +34,7 @@ test('blog list links to a post that renders', async ({ page }) => {
 test('portfolio lists projects', async ({ page }) => {
   await page.goto('/portfolio');
   await expect(
-    page.getByRole('heading', { name: /Things I.ve been building/ })
+    page.getByRole('heading', { name: 'Selected work' })
   ).toBeVisible();
   await expect(page.locator('a[href^="/portfolio/"]').first()).toBeVisible();
 });

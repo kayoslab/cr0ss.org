@@ -3,11 +3,9 @@ import { SearchBox } from '@/components/navigation/search-box';
 import { DesktopNav } from '@/components/navigation/desktop-nav';
 import { MobileMenu } from '@/components/navigation/mobile-menu';
 import { ThemeToggle } from '@/components/theme-toggle';
+import type { NavLink } from '@/lib/navigation';
 
-export interface NavLink {
-  href: string;
-  label: string;
-}
+export type { NavLink } from '@/lib/navigation';
 
 export const NAV_LINKS: NavLink[] = [
   { href: '/', label: 'Home' },
@@ -38,8 +36,8 @@ export default function Navigation() {
         </div>
         <DesktopNav links={NAV_LINKS} />
         <div className='flex flex-1 items-center justify-end gap-1 sm:gap-2'>
-          <div className='hidden lg:flex'>
-            <SearchBox variant='collapsible' inputId='search-input-desktop' />
+          <div className='hidden w-40 lg:block xl:w-56'>
+            <SearchBox variant='inline' inputId='search-input-desktop' />
           </div>
           <ThemeToggle />
           <div className='flex lg:hidden'>

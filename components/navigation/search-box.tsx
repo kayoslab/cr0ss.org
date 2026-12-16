@@ -74,12 +74,10 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
     };
   }, [query]);
 
-  // "/" focuses the desktop search from anywhere on the page.
+  // "/" focuses the search input from anywhere on the page.
   useEffect(() => {
-    if (variant !== 'collapsible') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (!window.matchMedia('(min-width: 1024px)').matches) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -90,7 +88,7 @@ export function SearchBox({ variant, inputId, onNavigate }: SearchBoxProps) {
         return;
       }
       e.preventDefault();
-      setExpanded(true);
+      if (variant === 'collapsible') setExpanded(true);
       requestAnimationFrame(() => inputRef.current?.focus());
     };
     document.addEventListener('keydown', onKey);

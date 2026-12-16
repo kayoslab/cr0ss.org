@@ -49,14 +49,13 @@ describe('Page', () => {
     expect(src.searchParams.get('w')).toBe(src.searchParams.get('h'));
   });
 
-  it('lets the text span the grid when there is no hero image', () => {
+  it('keeps the prose centered at reading measure when there is no hero image', () => {
     const { container, queryByRole } = render(
       <Page page={makePage({ heroImage: undefined })} />
     );
 
     expect(queryByRole('img')).not.toBeInTheDocument();
-    expect(container.querySelector('.prose')?.parentElement).toHaveClass(
-      'md:col-span-2'
-    );
+    const measure = container.querySelector('.prose')?.parentElement;
+    expect(measure).toHaveClass('max-w-measure', 'mx-auto');
   });
 });

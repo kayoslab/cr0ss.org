@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getAllBlogs } from '@/lib/contentful/api/blog';
+import { getAllCategories } from '@/lib/contentful/api/category';
 import { BlogProps } from '@/lib/contentful/api/props/blog';
 import BlogGrid from '@/components/blog/blog-grid';
 import { POSTS_PER_PAGE } from '@/lib/constants';
@@ -16,7 +17,10 @@ export async function blogPageCount(): Promise<number> {
  * whole list to request time.
  */
 export async function BlogList({ page }: { page: number }) {
-  const collection = await getAllBlogs(page, POSTS_PER_PAGE);
+  const [collection, categories] = await Promise.all([
+    getAllBlogs(page, POSTS_PER_PAGE),
+    getAllCategories(),
+  ]);
   const totalPages = Math.max(1, Math.ceil(collection.total / POSTS_PER_PAGE));
   if (page > totalPages) notFound();
 
@@ -28,6 +32,8 @@ export async function BlogList({ page }: { page: number }) {
       basePath='/blog'
       title='Blog'
       description='Essays on software, technology, leadership and the systems behind digital products.'
+      total={collection.total}
+      categories={categories}
     />
   );
 }

@@ -21,7 +21,7 @@ export default function HomeContent() {
   return (
     <div>
       <HomeHero />
-      <Container className='pt-16 pb-24 sm:pt-20'>
+      <Container className='pt-12 pb-24 sm:pt-12'>
         <FeaturedPosts />
       </Container>
     </div>

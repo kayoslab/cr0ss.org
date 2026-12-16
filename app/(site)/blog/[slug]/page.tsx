@@ -150,7 +150,7 @@ export default async function BlogContent({
   }
   // Outside the try so the not-found signal is not caught and logged.
   if (!blog) notFound();
-  const recommendations = await getRecommendations(blog);
+  const recommendations = await getRecommendations(blog, 2);
 
   const jsonLd = createBlogJsonLd({
     title: blog.title,

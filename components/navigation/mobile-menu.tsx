@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { SearchBox } from '@/components/navigation/search-box';
-import type { NavLink } from '@/components/navigation';
+import type { NavLink } from '@/lib/navigation';
+import { isNavLinkActive } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
 
 /**
  * Off-canvas menu for narrow viewports on a native modal <dialog>: the
@@ -13,6 +16,7 @@ import type { NavLink } from '@/components/navigation';
  * sheet (dialog, portal, focus scope, presence) the dashboard uses.
  */
 export function MobileMenu({ links }: { links: NavLink[] }) {
+  const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -83,16 +87,25 @@ export function MobileMenu({ links }: { links: NavLink[] }) {
             )}
           </div>
           <nav className='mt-6 flex flex-col gap-1' aria-label='Mobile'>
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className='text-ink hover:bg-surface rounded-xl px-3 py-2.5 text-base font-medium transition-colors'
-                onClick={close}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links.map((link) => {
+              const isActive = isNavLinkActive(link.href, pathname);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'rounded-xl px-3 py-2.5 text-base font-medium transition-colors',
+                    isActive
+                      ? 'bg-surface text-ink ring-rule ring-1'
+                      : 'text-ink hover:bg-surface'
+                  )}
+                  onClick={close}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
         </div>
       </dialog>

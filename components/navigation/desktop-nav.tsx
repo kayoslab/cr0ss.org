@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { NavLink } from '@/components/navigation';
+import type { NavLink } from '@/lib/navigation';
+import { isNavLinkActive } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 
 export function DesktopNav({ links }: { links: NavLink[] }) {
@@ -11,10 +12,7 @@ export function DesktopNav({ links }: { links: NavLink[] }) {
   return (
     <nav aria-label='Primary' className='hidden items-center gap-1 lg:flex'>
       {links.map((link) => {
-        const isActive =
-          link.href === '/'
-            ? pathname === '/'
-            : pathname === link.href || pathname.startsWith(`${link.href}/`);
+        const isActive = isNavLinkActive(link.href, pathname);
 
         return (
           <Link

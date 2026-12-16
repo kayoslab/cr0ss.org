@@ -21,14 +21,14 @@ export function Pagination({
     <nav
       aria-label='Pagination'
       className={cn(
-        'flex flex-wrap items-center justify-center gap-2 pt-10',
+        'flex flex-wrap items-center justify-center gap-2 pt-8',
         className
       )}
     >
       {currentPage > 1 && (
         <Link
           href={pageHref(currentPage - 1)}
-          className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+          className={buttonStyles({ variant: 'secondary', size: 'md' })}
         >
           Previous
         </Link>
@@ -39,7 +39,7 @@ export function Pagination({
       {currentPage < totalPages && (
         <Link
           href={pageHref(currentPage + 1)}
-          className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+          className={buttonStyles({ variant: 'secondary', size: 'md' })}
         >
           Next
         </Link>

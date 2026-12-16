@@ -2,6 +2,8 @@ import { Options } from '@contentful/rich-text-react-renderer';
 import { BLOCKS, INLINES, Block, Inline } from '@contentful/rich-text-types';
 import { Fragment } from 'react';
 import Link from 'next/link';
+import { createHeadingId, richTextNodeText } from './rich-text-metrics';
+import { cn } from '@/lib/utils';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import bash from 'react-syntax-highlighter/dist/esm/languages/prism/bash';
@@ -129,7 +131,12 @@ export function createRichTextOptions(
   }
 ): Options {
   const headingOffset = options.headingOffset ?? 0;
-  const heading = (level: HeadingLevel, children: React.ReactNode) => {
+  const seenHeadings = new Map<string, number>();
+  const heading = (
+    level: HeadingLevel,
+    children: React.ReactNode,
+    node?: Block | Inline
+  ) => {
     const adjusted = Math.min(6, Math.max(1, level + headingOffset));
     const HeadingTag = `h${adjusted}` as
       'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
@@ -140,7 +147,14 @@ export function createRichTextOptions(
       | 'heading4'
       | 'heading5'
       | 'heading6';
-    return <HeadingTag className={styles[key]}>{children}</HeadingTag>;
+    const id = node
+      ? createHeadingId(richTextNodeText(node), seenHeadings)
+      : undefined;
+    return (
+      <HeadingTag id={id} className={cn(styles[key], 'scroll-mt-24')}>
+        {children}
+      </HeadingTag>
+    );
   };
 
   // Create an asset map for quick lookups
@@ -153,22 +167,22 @@ export function createRichTextOptions(
 
   const renderNode: Options['renderNode'] = {
     [BLOCKS.HEADING_1]: (node: Block | Inline, children: React.ReactNode) => {
-      return heading(1, children);
+      return heading(1, children, node);
     },
     [BLOCKS.HEADING_2]: (node: Block | Inline, children: React.ReactNode) => {
-      return heading(2, children);
+      return heading(2, children, node);
     },
     [BLOCKS.HEADING_3]: (node: Block | Inline, children: React.ReactNode) => {
-      return heading(3, children);
+      return heading(3, children, node);
     },
     [BLOCKS.HEADING_4]: (node: Block | Inline, children: React.ReactNode) => {
-      return heading(4, children);
+      return heading(4, children, node);
     },
     [BLOCKS.HEADING_5]: (node: Block | Inline, children: React.ReactNode) => {
-      return heading(5, children);
+      return heading(5, children, node);
     },
     [BLOCKS.HEADING_6]: (node: Block | Inline, children: React.ReactNode) => {
-      return heading(6, children);
+      return heading(6, children, node);
     },
     [BLOCKS.PARAGRAPH]: (node: Block | Inline, children: React.ReactNode) => {
       return <p className={styles.paragraph}>{children}</p>;

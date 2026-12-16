@@ -33,6 +33,12 @@
   --site-wash: oklch(0.945 0.004 85 / 0.9);
   --site-dot: oklch(0.78 0.004 85 / 0.6);
 
+  /* Layout width scale */
+  --site-canvas: 80rem;
+  --site-frame: 56rem;
+  --site-measure: 38rem;
+  --site-rail: 12rem;
+
   /* shadcn-compatible aliases consumed by shared primitives and the dashboard */
   --radius: 0.5rem;
   --background: var(--site-paper);
@@ -78,20 +84,20 @@
 .dark {
   color-scheme: dark;
 
-  --site-paper: oklch(0.145 0 0);
-  --site-surface: oklch(0.185 0 0);
-  --site-surface-2: oklch(0.225 0 0);
+  --site-paper: oklch(0.16 0.005 85);
+  --site-surface: oklch(0.195 0.005 85);
+  --site-surface-2: oklch(0.235 0.005 85);
   --site-ink: oklch(0.96 0 0);
   --site-ink-soft: oklch(0.79 0 0);
   --site-ink-muted: oklch(0.66 0 0);
-  --site-rule: oklch(0.27 0 0);
-  --site-rule-strong: oklch(0.36 0 0);
+  --site-rule: oklch(0.28 0.005 85);
+  --site-rule-strong: oklch(0.37 0.005 85);
   --site-control: oklch(0.5 0 0);
   --site-inverse: oklch(0.96 0 0);
   --site-inverse-foreground: oklch(0.145 0 0);
   --site-focus: oklch(0.78 0.14 235);
   --site-danger: oklch(0.72 0.18 22);
-  --site-wash: oklch(0.21 0.003 85 / 0.9);
+  --site-wash: oklch(0.225 0.005 85 / 0.9);
   --site-dot: oklch(0.4 0.004 85 / 0.55);
 
   --chart-1: oklch(0.62 0.22 264);
@@ -263,6 +269,12 @@
   --color-focus: var(--site-focus);
   --color-danger: var(--site-danger);
 
+  /* Design system layout widths */
+  --container-canvas: var(--site-canvas);
+  --container-frame: var(--site-frame);
+  --container-measure: var(--site-measure);
+  --container-rail: var(--site-rail);
+
   /* Design system type scale */
   --text-display: clamp(2.75rem, 6vw, 4.6rem);
   --text-display--line-height: 1.02;
@@ -280,7 +292,7 @@
   --text-h3--line-height: 1.35;
   --text-h3--letter-spacing: -0.01em;
   --text-h3--font-weight: 600;
-  --text-lead: clamp(1.125rem, 1.6vw, 1.375rem);
+  --text-lead: clamp(1.25rem, 1.6vw, 1.375rem);
   --text-lead--line-height: 1.55;
   --text-meta: 0.75rem;
   --text-meta--line-height: 1.4;

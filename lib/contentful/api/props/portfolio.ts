@@ -18,6 +18,8 @@ export interface PortfolioProps {
     url: string;
     title?: string;
     description?: string;
+    width?: number;
+    height?: number;
   } | null;
   description?: {
     json: Document;
@@ -38,6 +40,7 @@ export const PORTFOLIO_LIST_FIELDS = `
   slug
   summary
   url
+  githubUrl
   external
   heroImage {
     sys {
@@ -46,6 +49,8 @@ export const PORTFOLIO_LIST_FIELDS = `
     url
     title
     description
+    width
+    height
   }
 `;
 
@@ -69,6 +74,8 @@ export const PORTFOLIO_GRAPHQL_FIELDS = `
     url
     title
     description
+    width
+    height
   }
   description {
     json

@@ -30,7 +30,7 @@ export default function CoffeeGrid({
     page === 1 ? basePath : `${basePath}/page/${page}`;
 
   return (
-    <Container className='pt-10 pb-24 sm:pt-14'>
+    <Container className='pt-8 pb-24 sm:pt-10'>
       <PageHeader eyebrow='Coffee' title={title} description={INTRO} />
       <div className='mt-10 space-y-10'>
         {coffees.length > 0 ? (
@@ -99,7 +99,7 @@ export default function CoffeeGrid({
 export function CoffeeGridSkeleton({ count = 15 }: { count?: number }) {
   return (
     <Container
-      className='pt-10 pb-24 sm:pt-14'
+      className='pt-8 pb-24 sm:pt-10'
       aria-busy='true'
       aria-label='Loading coffees'
     >
