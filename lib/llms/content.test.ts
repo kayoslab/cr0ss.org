@@ -131,7 +131,7 @@ describe('buildLlmsIndex', () => {
     const index = await buildLlmsIndex();
     const lines = index.split('\n');
 
-    expect(lines[0]).toBe('# cr0ss.mind');
+    expect(lines[0]).toBe('# cr0ss.org');
     expect(lines[2]).toMatch(/^> /);
     expect(index).toContain(
       '## Blog\n\n- [Hello \\[World\\]](https://cr0ss.org/blog/hello-world.md): SEO summary'

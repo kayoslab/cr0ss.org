@@ -1,5 +1,6 @@
 import { Options } from '@contentful/rich-text-react-renderer';
 import { BLOCKS, INLINES, Block, Inline } from '@contentful/rich-text-types';
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -270,5 +271,19 @@ export function createRichTextOptions(
     },
   };
 
-  return { renderNode };
+  // Contentful stores soft line breaks (Shift+Enter) as "\n" inside text
+  // nodes. Browsers collapse that whitespace, so turn it into real <br>s.
+  const renderText: NonNullable<Options['renderText']> = (text) => {
+    const lines = text.split(/\r?\n/);
+    if (lines.length === 1) return text;
+
+    return lines.map((line, index) => (
+      <Fragment key={index}>
+        {line}
+        {index < lines.length - 1 && <br />}
+      </Fragment>
+    ));
+  };
+
+  return { renderNode, renderText };
 }

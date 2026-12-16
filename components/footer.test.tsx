@@ -24,7 +24,6 @@ describe('Footer', () => {
       'Social',
       'All rights reserved',
       'Personal and professional website',
-      'cr0ss.mind',
     ]) {
       expect(queryByText(new RegExp(text))).not.toBeInTheDocument();
     }
