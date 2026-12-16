@@ -25,7 +25,9 @@
     "test:changed": "vitest run --changed",
     "test:ci": "vitest run --coverage --reporter=verbose",
     "db:migrate": "tsx --import ./scripts/load-env.ts ./scripts/migrate.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "e2e:ci": "sh scripts/e2e-ci.sh"
   },
   "dependencies": {
     "@algolia/client-search": "^5.65.1",
@@ -105,6 +107,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
+    "turbo": "^2.11.14",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

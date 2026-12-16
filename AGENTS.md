@@ -16,11 +16,12 @@ Personal site: a Contentful-backed blog/portfolio and a Neon-backed quantified-s
 
 ```bash
 pnpm dev
-pnpm tsc --noEmit        # type-check (CI runs this; there is no script for it)
+pnpm typecheck           # tsc --noEmit
 pnpm lint
 pnpm format              # Prettier check; pnpm format:fix to write
 pnpm test                # Vitest; pnpm test:changed for only affected tests
 pnpm build && pnpm e2e   # Playwright smoke tests need a production build
+pnpm turbo run typecheck lint format test:ci   # what Vercel CI runs before e2e:ci (turbo.json, tag "ci")
 pnpm db:migrate status   # status | up | baseline
 ```
 

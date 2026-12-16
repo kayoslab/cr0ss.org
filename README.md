@@ -137,7 +137,7 @@ pnpm setup                  # Contentful content types
 pnpm setup:portfolio        # seed portfolio projects in Contentful
 ```
 
-CI (`.github/workflows/test.yml`) runs type-checking, ESLint, the unit tests with coverage, a production build and the Playwright smoke suite on Node 26.
+CI runs on [Vercel CI](https://vercel.com/docs/ci): every push runs the `turbo.json` tasks tagged `ci` — type-checking, ESLint, Prettier, the unit tests with coverage, and the Playwright smoke suite against that commit's Vercel deployment (`pnpm e2e:ci`, in Playwright's container). Vercel builds the deployment itself, so there is no separate build job. Vercel CI provides Node 24; deployments run on Node 26. CodeQL stays in GitHub Actions (`.github/workflows/codeql.yml`) because it needs a schedule, and Vercel CI only runs on push.
 
 ---
 

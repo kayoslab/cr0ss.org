@@ -50,3 +50,6 @@ next-env.d.ts
 /CLAUDE.md
 /.claude/settings.json
 /graphify-out/
+
+# turborepo (Vercel CI)
+.turbo
