@@ -1,11 +1,48 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   // Vercel CI runs every task tagged "ci" on each push.
+  //
+  // In a single-package repo every tracked file is an input by default, so a
+  // docs-only commit would rerun everything. Code tasks drop the files that
+  // no code, test or config reads; format keeps them all because Prettier
+  // checks Markdown and YAML too. package.json, turbo.json and the lockfile
+  // stay inputs whatever these lists say.
   "tasks": {
-    "typecheck": { "tags": ["ci"] },
-    "lint": { "tags": ["ci"] },
+    "typecheck": {
+      "tags": ["ci"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "!docs/**",
+        "!.github/**",
+        "!scripts/*.sh"
+      ]
+    },
+    "lint": {
+      "tags": ["ci"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "!docs/**",
+        "!.github/**",
+        "!scripts/*.sh"
+      ]
+    },
     "format": { "tags": ["ci"] },
-    "test:ci": { "tags": ["ci"], "outputs": ["coverage/**"] },
+    "test:ci": {
+      "tags": ["ci"],
+      "outputs": ["coverage/**"],
+      // Vitest never loads the Playwright suite or its config.
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "!docs/**",
+        "!.github/**",
+        "!scripts/*.sh",
+        "!e2e/**",
+        "!playwright.config.ts"
+      ]
+    },
     // No script backs this: Vercel CI resolves it to the commit's Vercel
     // deployment and waits for it. Turbo only needs the entry because root
     // tasks must be declared before they can be depended on.
