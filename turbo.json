@@ -1,0 +1,22 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  // Vercel CI runs every task tagged "ci" on each push.
+  "tasks": {
+    "typecheck": { "tags": ["ci"] },
+    "lint": { "tags": ["ci"] },
+    "format": { "tags": ["ci"] },
+    "test:ci": { "tags": ["ci"], "outputs": ["coverage/**"] },
+    // No script backs this: Vercel CI resolves it to the commit's Vercel
+    // deployment and waits for it. Turbo only needs the entry because root
+    // tasks must be declared before they can be depended on.
+    "deployment": { "cache": false },
+    "e2e:ci": {
+      "dependsOn": ["//#deployment"],
+      "tags": ["ci", "ci:oidc:deployments"],
+      "passThroughEnv": ["VERCEL_DEPLOYMENT_URLS"],
+      // Content comes from Contentful and Neon, so an unchanged commit can
+      // still break; always test the live deployment.
+      "cache": false
+    }
+  }
+}
