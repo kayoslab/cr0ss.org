@@ -36,8 +36,8 @@ export default function Navigation() {
         </div>
         <DesktopNav links={NAV_LINKS} />
         <div className='flex flex-1 items-center justify-end gap-1 sm:gap-2'>
-          <div className='hidden w-40 lg:block xl:w-56'>
-            <SearchBox variant='inline' inputId='search-input-desktop' />
+          <div className='hidden lg:flex'>
+            <SearchBox variant='collapsible' inputId='search-input-desktop' />
           </div>
           <ThemeToggle />
           <div className='flex lg:hidden'>

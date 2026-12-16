@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 import {
-  getAllCategories,
   getBlogsForCategory,
   getCategory,
 } from '@/lib/contentful/api/category';
@@ -22,10 +21,9 @@ export async function CategoryList({
   slug: string;
   page: number;
 }) {
-  const [category, collection, categories] = await Promise.all([
+  const [category, collection] = await Promise.all([
     getCategory(slug),
     getBlogsForCategory(slug, page, POSTS_PER_PAGE),
-    getAllCategories(),
   ]);
   if (!category) notFound();
   const totalPages = Math.max(1, Math.ceil(collection.total / POSTS_PER_PAGE));
@@ -43,7 +41,6 @@ export async function CategoryList({
       total={collection.total}
       backHref='/blog'
       backLabel='All writing'
-      categories={categories}
       activeCategorySlug={slug}
     />
   );

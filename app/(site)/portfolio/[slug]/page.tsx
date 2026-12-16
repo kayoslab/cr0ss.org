@@ -45,15 +45,6 @@ export async function generateMetadata({
   };
 }
 
-function projectYear(project: PortfolioProps) {
-  const date = new Date(project.sys.firstPublishedAt);
-  return Number.isNaN(date.getTime()) ? null : String(date.getFullYear());
-}
-
-function projectType(project: PortfolioProps) {
-  return project.url?.startsWith('/') ? 'Site feature' : 'Project';
-}
-
 function projectImageSrc(project: PortfolioProps) {
   const url = project.heroImage?.url;
   if (!url) return null;
@@ -90,9 +81,6 @@ async function ProjectContent({
   ]);
   if (!project) notFound();
 
-  const year = projectYear(project);
-  const type = projectType(project);
-  const openSource = Boolean(project.githubUrl);
   const hero = project.heroImage;
   const imageSrc = projectImageSrc(project);
   const ratio = hero?.width && hero?.height ? hero.width / hero.height : null;
@@ -110,26 +98,7 @@ async function ProjectContent({
           <BackLink href='/portfolio'>Portfolio</BackLink>
 
           <header className='mt-6'>
-            <div className='text-meta text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-1 font-mono uppercase'>
-              <span>{type}</span>
-              {year && (
-                <>
-                  <span aria-hidden='true' className='text-ink-muted/60'>
-                    ·
-                  </span>
-                  <span>{year}</span>
-                </>
-              )}
-              {openSource && (
-                <>
-                  <span aria-hidden='true' className='text-ink-muted/60'>
-                    ·
-                  </span>
-                  <span>Open source</span>
-                </>
-              )}
-            </div>
-            <h1 className='text-h1 text-ink mt-4 font-semibold text-balance break-words'>
+            <h1 className='text-h1 text-ink font-semibold text-balance break-words'>
               {project.title}
             </h1>
             <p className='text-lead text-ink-soft max-w-measure mt-4 text-pretty'>
@@ -167,29 +136,6 @@ async function ProjectContent({
               )}
             </div>
           )}
-
-          <dl className='border-rule mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4 sm:grid-cols-3'>
-            <div>
-              <dt className='text-meta text-ink-muted font-mono uppercase'>
-                Year
-              </dt>
-              <dd className='text-ink mt-1 text-sm'>{year ?? '—'}</dd>
-            </div>
-            <div>
-              <dt className='text-meta text-ink-muted font-mono uppercase'>
-                Type
-              </dt>
-              <dd className='text-ink mt-1 text-sm'>{type}</dd>
-            </div>
-            <div>
-              <dt className='text-meta text-ink-muted font-mono uppercase'>
-                Source
-              </dt>
-              <dd className='text-ink mt-1 text-sm'>
-                {openSource ? 'Open source' : 'Independent'}
-              </dd>
-            </div>
-          </dl>
 
           {imageSrc && hero && (
             <div
@@ -272,8 +218,7 @@ function ContentLoading() {
     >
       <ReadingShell>
         <Skeleton className='h-5 w-24' />
-        <Skeleton className='mt-6 h-4 w-40' />
-        <Skeleton className='mt-4 h-10 w-3/4 sm:h-12' />
+        <Skeleton className='mt-6 h-10 w-3/4 sm:h-12' />
         <div className='max-w-measure mt-4 space-y-2'>
           <Skeleton className='h-7 w-full' />
           <Skeleton className='h-7 w-5/6' />
@@ -281,14 +226,6 @@ function ContentLoading() {
         <div className='mt-6 flex flex-wrap gap-3'>
           <Skeleton className='h-11 w-36 rounded-full' />
           <Skeleton className='h-11 w-40 rounded-full' />
-        </div>
-        <div className='border-rule mt-8 grid grid-cols-2 gap-6 border-y py-4 sm:grid-cols-3'>
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className='space-y-2'>
-              <Skeleton className='h-3.5 w-16' />
-              <Skeleton className='h-5 w-24' />
-            </div>
-          ))}
         </div>
         <Skeleton className='mt-8 aspect-[3/2] w-full rounded-2xl' />
         <ReadingMeasure className='mx-auto mt-10 space-y-6'>

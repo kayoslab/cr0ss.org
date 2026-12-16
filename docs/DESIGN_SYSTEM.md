@@ -97,7 +97,7 @@ Blog article and portfolio detail share one shell:
 - Use one shared top-offset token for detail headers so article, project,
   static and index pages do not drift between 56, 89 and 132px.
 - At `xl`, the frame can grow into a 12-column grid with a left rail for
-  metadata (date/tags/TOC on articles; role/year/stack/links on projects),
+  metadata (date/tags/TOC on articles; links/actions on projects),
   giving the gutter a visible job.
 
 #### Split static pages
@@ -161,7 +161,7 @@ Blog article and portfolio detail share one shell:
   ~1,500 words.
 - Article cards and headers show reading time/category consistently.
 - Required/desired fields: hero focal point and intrinsic aspect ratio; project
-  role, year, stack/status, links and 2–3 outcome bullets for case studies.
+  links and 2–3 outcome paragraphs for case studies.
 
 ## Media and Imagery
 
@@ -191,24 +191,25 @@ Two intentional variants:
 - **Compact row** (search results, archive lists, secondary project lists):
   64–80px thumbnail or index number, title, matched excerpt/metadata, clear
   action; scannable without a large image card.
-- Grid cadence: 3 columns `lg`, 2 `sm`, 1 mobile. Portfolio may use a featured
-  card spanning both columns plus a regular grid—not an equal-weight wall of
-  low-content tiles.
+- **Text tile** (portfolio index, More work): `surface` card with a 1px rule,
+  rounded corners, title + arrow, and a short summary; no media or metadata.
+- Grid cadence: blog uses 3 columns `lg`, 2 `sm`, 1 mobile; portfolio uses 2
+  columns `sm+`, 1 mobile.
 
 ### List/search/category headers
 
 - Share one listing header across blog, category and search: breadcrumb/“All
-  writing”, `h1`, description, result/article count, category chips.
-- Search results must contain a visible prefilled search form in `main`, a
-  result count (“N results for …”), query highlighting, matched excerpts and
-  compact result rows. Pagination must be reachable within a few mobile
-  viewports.
+  writing”, `h1`, description and result/article count. Do not render category
+  selector chips on `/blog`.
+- Search results contain a visible prefilled search form in `main`, a result
+  count (“N results for …”), query highlighting, matched excerpts and compact
+  result rows. Pagination must be reachable within a few mobile viewports.
 - Category views pass the active category to cards and render it first (or
   suppress trailing category labels in a category view) so cards never appear
   mis-filtered.
-- Desktop search should be a visible field on content-rich pages; keep the `/`
-  shortcut. If the icon-only control stays for now, revisit when the archive
-  grows.
+- Desktop header search is the compact icon control that expands on click,
+  with the `/` shortcut preserved. This is a deliberate product preference over
+  the earlier “always-visible field” research recommendation.
 
 ### Navigation and page chrome
 
@@ -217,14 +218,15 @@ Two intentional variants:
 - Coffee is intentionally absent from `NAV_LINKS`; if the collection remains
   public content, surface it in the footer or a “Collections” entry rather than
   leaving it orphaned—or document the deliberate orphan decision.
-- Portfolio index is work-first: one concise lede (2–3 sentences, `max-w-2xl`),
-  no duplicate eyebrow/title block, and the first project card above the fold.
-  Move the long biography below the work grid or to an About page/contact.
-- Project detail pages separate **case study** (media/metadata/prose) from
-  **compact brief** (thin projects): actions primary + secondary at 44px,
-  consistently placed under the summary; labels match destination (“Open
-  dashboard”, “Browse coffee journal”); external links behave consistently;
-  include “More work” navigation.
+- Portfolio index leads with the About content: `PageHeader` title “Who am I?”
+  plus the three intro paragraphs above the work grid, because the text is
+  important. The work section uses “Things I've been building” and a compact
+  2-column grid of text tiles.
+- Project detail pages use the reading shell: back link, title, summary,
+  primary/secondary actions at 44px, aspect-safe media, prose and “More work”.
+  Do not render year/type/source metadata rows, facts strips or card metadata;
+  labels match destination (“Open dashboard”, “Browse coffee journal”);
+  external links behave consistently.
 - Static pages pair image + prose in a centered frame or add a metadata rail so
   short pages do not leave a large dead gutter.
 
@@ -255,8 +257,12 @@ Two intentional variants:
 
 ## Interaction and Accessibility
 
-- **Focus:** global `:focus-visible` 2px outline in `--site-focus` with 2px
-  offset; card links use an inset ring.
+- **Focus/selection:** global `:focus-visible` 2px outline with 2px offset;
+  `--site-focus` is the monochrome ink token (no blue focus markers). Text
+  selection and input selection use ink background with paper text; inputs use
+  an ink caret. Native WebKit search decoration/cancel controls are hidden so
+  the expanded search field has no blue native glyphs.
+- Card links use an inset ring.
 - **Motion:** `prefers-reduced-motion: reduce` disables non-essential CSS
   animation/transitions; the WebGPU field draws one still frame, pauses
   offscreen and caps DPR at 2.
@@ -282,11 +288,12 @@ Automated/measured results on the production build after the page pass:
   renders 896×283; Signal square renders 510×510); related/more-work grids
   stay inside the 896px frame.
 - Touch targets: public controls at 44px (pagination, project actions, header
-  search/theme/menu, chips, back/“all” links); category tags 27px; visually
-  hidden skip link excluded.
+  search/theme/menu, back/“all” links); category tags 27px; visually hidden
+  skip link excluded.
 - Reflow: no horizontal overflow at 320px across public templates; 1024px
-  header fits the visible search field and navigation without overflow.
-- Focus, reduced-motion and theme System/Light/Dark checks pass.
+  header fits the collapsed search icon and navigation without overflow.
+- Focus uses the monochrome ink outline, and reduced-motion and theme
+  System/Light/Dark checks pass.
 
 ## Implementation Status
 
@@ -297,22 +304,23 @@ Completed in the design-system page pass:
   pages, blog, search and portfolio; static split moved to `lg`; `text-lead`
   floor raised to 20px; top offsets unified; dark paper warmed slightly.
 - **Home/navigation:** hero + featured fold spacing trimmed; desktop search is
-  a visible field with `/` shortcut; mobile menu shows active `aria-current`
-  state; three-option System/Light/Dark theme control.
-- **Blog:** shared listing header with count/category chips and horizontal
-  mobile scroller; compact mobile cards (16:9 media, tighter padding, fixed
-  title height); byline/date/reading time; reading time in cards; heading
-  anchors + conditional TOC for long essays; hero media frame-width with
-  near-square focal handling; related writing inside the reading frame.
+  a collapsed icon button with the `/` shortcut and ink focus/selection; mobile
+  menu shows active `aria-current` state; three-option System/Light/Dark theme
+  control.
+- **Blog:** shared listing header with count (no category selector chips);
+  compact mobile cards (16:9 media, tighter padding, fixed title height);
+  byline/date/reading time; reading time in cards; heading anchors + conditional
+  TOC for long essays; hero media frame-width with near-square focal handling;
+  related writing inside the reading frame.
 - **Search/category:** visible prefilled search form in `main`, result count,
   query highlighting, compact result rows with thumbnails and reading time,
   reachable pagination; category views pass the active category into cards so
   labels match the filter.
-- **Portfolio:** work-first “Selected work” header, rich project cards
-  (media/monogram, year/type/open-source metadata, clamped summary, CTA, 3-col
-  grid), bio moved below work; project detail uses the reading shell with
-  metadata row, facts strip, aspect-safe lightbox media, 44px primary/secondary
-  actions, destination-aware labels, descriptive alt and “More work” cards.
+- **Portfolio:** About intro and “Who am I?” header above the work grid;
+  compact 2-column text tiles with title, arrow and summary (no media or
+  metadata); project detail uses the reading shell with title/summary/actions,
+  aspect-safe lightbox media, prose, descriptive alt and “More work” text
+  tiles; no year/type/source metadata or facts strip.
 - **Verification:** metrics tests added for word count/reading time/heading ids;
   type-check, lint, format, unit tests, production build and Playwright smoke
   tests pass.
@@ -320,11 +328,10 @@ Completed in the design-system page pass:
 Remaining content-level follow-ups (not template blockers):
 
 - Author editorial guardrails in Contentful: subheads every ~350–500 words,
-  split very long paragraphs, add project role/stack/outcome copy and richer
-  case-study sections for thin project pages.
-- Optional Contentful schema fields for project role/year/stack and explicit
-  image focal points; current templates derive year/type/source and use
-  aspect-aware framing without requiring schema changes.
+  split very long paragraphs, add project outcome copy and richer case-study
+  sections for thin project pages.
+- Optional Contentful schema fields for explicit image focal points; current
+  templates use aspect-aware framing without requiring schema changes.
 - Coffee navigation remains intentionally removed from the header per product
   decision; revisit via a collections/footer entry only if discoverability
   becomes a problem.

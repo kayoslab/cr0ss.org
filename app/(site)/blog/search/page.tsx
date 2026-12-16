@@ -3,7 +3,6 @@ import { env } from '@/env';
 import { algoliasearch } from 'algoliasearch';
 import type { SearchResponse } from '@algolia/client-search';
 import { getBlogById } from '@/lib/contentful/api/blog';
-import { getAllCategories } from '@/lib/contentful/api/category';
 import { POSTS_PER_PAGE } from '@/lib/constants';
 import { createListMetadata } from '@/lib/metadata';
 import type { Metadata } from 'next';
@@ -97,11 +96,10 @@ export default async function SearchResults({ searchParams }: Props) {
   const { q, page } = await searchParams;
   const query = (q || '').trim();
   const currentPage = Math.max(1, Number(page) || 1);
-  const categories = await getAllCategories();
 
   if (!query) {
     return (
-      <BlogSearchShell query='' categories={categories}>
+      <BlogSearchShell query=''>
         <StatePanel
           title='Search the blog'
           description='Enter a keyword above to find essays by title, summary or topic.'
@@ -113,7 +111,7 @@ export default async function SearchResults({ searchParams }: Props) {
   const result = await searchPosts(normalizeQuery(query), currentPage);
   if (!result) {
     return (
-      <BlogSearchShell query={query} categories={categories}>
+      <BlogSearchShell query={query}>
         <StatePanel
           title='Search is temporarily unavailable'
           description='Please try again in a moment.'
@@ -125,11 +123,7 @@ export default async function SearchResults({ searchParams }: Props) {
 
   if (nbHits === 0) {
     return (
-      <BlogSearchShell
-        query={query}
-        count={`0 results for “${query}”`}
-        categories={categories}
-      >
+      <BlogSearchShell query={query} count={`0 results for “${query}”`}>
         <StatePanel
           title='No results found'
           description='Try different keywords or check your spelling.'
@@ -156,7 +150,6 @@ export default async function SearchResults({ searchParams }: Props) {
     <BlogSearchShell
       query={query}
       count={`${nbHits} result${nbHits === 1 ? '' : 's'} for “${query}”`}
-      categories={categories}
     >
       <div className='space-y-3'>
         {posts.map((post) => (

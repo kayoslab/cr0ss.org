@@ -1,5 +1,4 @@
 import { BlogProps } from '@/lib/contentful/api/props/blog';
-import type { CategoryProps } from '@/lib/contentful/api/props/category';
 import {
   ArticleCard,
   ArticleCardSkeleton,
@@ -22,7 +21,6 @@ interface BlogGridProps {
   total?: number;
   backHref?: string;
   backLabel?: string;
-  categories?: CategoryProps[];
   activeCategorySlug?: string;
 }
 
@@ -37,7 +35,6 @@ export default function BlogGrid({
   total,
   backHref,
   backLabel,
-  categories,
   activeCategorySlug,
 }: BlogGridProps) {
   // Search results paginate with a query (basePath already carries ?q=);
@@ -62,8 +59,6 @@ export default function BlogGrid({
         }
         backHref={backHref}
         backLabel={backLabel}
-        categories={categories}
-        activeCategorySlug={activeCategorySlug}
       />
       <div className='mt-10 space-y-8'>
         {posts?.length ? (
@@ -110,11 +105,7 @@ export function BlogGridSkeleton({ count = 9 }: { count?: number }) {
         <Skeleton className='h-3.5 w-20' />
         <Skeleton className='mt-4 h-10 w-40 sm:h-12 sm:w-48' />
         <Skeleton className='mt-5 h-6 w-full max-w-2xl' />
-        <div className='mt-6 flex gap-2'>
-          <Skeleton className='h-11 w-16 rounded-full' />
-          <Skeleton className='h-11 w-24 rounded-full' />
-          <Skeleton className='h-11 w-20 rounded-full' />
-        </div>
+        <Skeleton className='mt-5 h-3.5 w-24' />
       </div>
       <div className='mt-10 grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3'>
         {Array.from({ length: count }).map((_, i) => (

@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 import { ContentfulImage } from '@/components/ui/contentful-image';
 import { optimizeContentfulImage } from '@/lib/contentful/image-utils';
 import type { BlogProps } from '@/lib/contentful/api/props/blog';
-import type { CategoryProps } from '@/lib/contentful/api/props/category';
 import { toArticleCardPost } from '@/components/site/article-card';
 import { buttonStyles } from '@/components/site/button-link';
 import { Container } from '@/components/site/container';
@@ -13,14 +12,12 @@ import { ListingHeader } from '@/components/site/listing-header';
 interface BlogSearchShellProps {
   query: string;
   count?: string;
-  categories?: CategoryProps[];
   children: ReactNode;
 }
 
 export function BlogSearchShell({
   query,
   count,
-  categories,
   children,
 }: BlogSearchShellProps) {
   return (
@@ -32,7 +29,6 @@ export function BlogSearchShell({
         title='Search'
         description='Search writing by keyword, title or summary.'
         count={count}
-        categories={categories}
       />
       <form
         action='/blog/search'
