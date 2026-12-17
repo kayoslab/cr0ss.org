@@ -126,78 +126,80 @@ export default function CoffeeDetail({
         )}
       >
         {hasMainContent && (
-          <div className='min-w-0 space-y-10'>
+          <div className='min-w-0 space-y-6'>
             {originCountry && (
-              <section aria-labelledby='origin-heading'>
+              <section
+                aria-labelledby='origin-heading'
+                className='border-rule bg-surface overflow-hidden rounded-2xl border'
+              >
+                {/* The heading sits inside the card, as in the sidebar's cards,
+                    so both columns start on the same line. */}
                 <h2
                   id='origin-heading'
-                  className='text-h2 text-ink font-semibold'
+                  className='text-h3 text-ink px-5 pt-5 font-semibold sm:px-6 sm:pt-6'
                 >
                   Origin
                 </h2>
-                <div className='border-rule bg-surface mt-4 overflow-hidden rounded-2xl border'>
-                  {highlighted.length > 0 ? (
-                    <>
-                      <div className='p-3 sm:p-4'>
-                        <MapClient
-                          lat={0}
-                          lon={0}
-                          highlighted={highlighted}
-                          showLocation={false}
-                          className='h-auto w-full'
-                        />
-                      </div>
-                      <div className='border-rule border-t px-5 py-4'>
-                        <p className='text-meta text-ink-muted font-mono uppercase'>
-                          Origin country
-                        </p>
-                        <p className='text-ink mt-1 text-lg font-medium'>
-                          {originCountry.name}
-                        </p>
-                        {coffee.region && (
-                          <p className='text-ink-soft text-sm'>
-                            {coffee.region}
-                          </p>
-                        )}
-                      </div>
-                    </>
-                  ) : (
-                    <div className='p-6'>
-                      <p className='text-ink text-lg font-medium'>
+                {highlighted.length > 0 ? (
+                  <>
+                    <div className='p-3 sm:p-4'>
+                      <MapClient
+                        lat={0}
+                        lon={0}
+                        highlighted={highlighted}
+                        showLocation={false}
+                        className='h-auto w-full'
+                      />
+                    </div>
+                    <div className='border-rule border-t px-5 py-4 sm:px-6'>
+                      <p className='text-meta text-ink-muted font-mono uppercase'>
+                        Origin country
+                      </p>
+                      <p className='text-ink mt-1 text-lg font-medium'>
                         {originCountry.name}
                       </p>
                       {coffee.region && (
-                        <p className='text-ink-soft mt-1 text-sm'>
-                          {coffee.region}
-                        </p>
+                        <p className='text-ink-soft text-sm'>{coffee.region}</p>
                       )}
                     </div>
-                  )}
-                </div>
+                  </>
+                ) : (
+                  <div className='px-5 pt-4 pb-5 sm:px-6 sm:pb-6'>
+                    <p className='text-ink text-lg font-medium'>
+                      {originCountry.name}
+                    </p>
+                    {coffee.region && (
+                      <p className='text-ink-soft mt-1 text-sm'>
+                        {coffee.region}
+                      </p>
+                    )}
+                  </div>
+                )}
               </section>
             )}
 
             {coffee.brewingRecipe && (
-              <section aria-labelledby='recipe-heading'>
+              <section
+                aria-labelledby='recipe-heading'
+                className='border-rule bg-surface rounded-2xl border p-5 sm:p-6'
+              >
                 <h2
                   id='recipe-heading'
-                  className='text-h2 text-ink font-semibold'
+                  className='text-h3 text-ink font-semibold'
                 >
                   Brewing recipe
                 </h2>
-                <div className='border-rule bg-surface mt-4 rounded-2xl border p-5 sm:p-6'>
-                  <Prose size='sm' className='max-w-none'>
-                    <Markdown
-                      components={{
-                        h1: ({ children }) => <h3>{children}</h3>,
-                        h2: ({ children }) => <h4>{children}</h4>,
-                        h3: ({ children }) => <h5>{children}</h5>,
-                      }}
-                    >
-                      {coffee.brewingRecipe}
-                    </Markdown>
-                  </Prose>
-                </div>
+                <Prose size='sm' className='mt-4 max-w-none'>
+                  <Markdown
+                    components={{
+                      h1: ({ children }) => <h3>{children}</h3>,
+                      h2: ({ children }) => <h4>{children}</h4>,
+                      h3: ({ children }) => <h5>{children}</h5>,
+                    }}
+                  >
+                    {coffee.brewingRecipe}
+                  </Markdown>
+                </Prose>
               </section>
             )}
           </div>
